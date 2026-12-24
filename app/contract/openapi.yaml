@@ -1,0 +1,181 @@
+openapi: 3.0.3
+info:
+  title: B2B marketplace (frontend contract)
+  version: 0.1.0
+paths:
+  /api/session:
+    post:
+      tags: [session]
+      operationId: signIn
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credentials' }
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '401': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/products:
+    get:
+      tags: [products]
+      operationId: listProducts
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { $ref: '#/components/schemas/Category' } }
+        - { name: country, in: query, schema: { type: string } }
+        - { name: maxMoq, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 10000 } }
+      responses:
+        '200':
+          description: One page of products
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductPage' }
+        '500': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [products]
+      operationId: createProduct
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Product' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/products/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [products]
+      operationId: getProduct
+      responses:
+        '200':
+          description: Product with its offer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Product' }
+        '404': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+    put:
+      tags: [products]
+      operationId: updateProduct
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductInput' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Product' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+  schemas:
+    ApiError:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        fields:
+          type: object
+          additionalProperties: { type: string }
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, pattern: '^[^@\s]+@[^@\s]+\.[^@\s]+$' }
+        password: { type: string, minLength: 8 }
+    Session:
+      type: object
+      required: [token, user]
+      properties:
+        token: { type: string }
+        user: { $ref: '#/components/schemas/User' }
+    User:
+      type: object
+      required: [id, name, email, role]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        email: { type: string }
+        role: { type: string, enum: [buyer, supplier] }
+    Category:
+      type: string
+      enum: [electronics, grocery]
+    ProductSummary:
+      type: object
+      required: [id, name, category, price, currency, moq, unit, supplierName, supplierCountry]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        category: { $ref: '#/components/schemas/Category' }
+        price: { type: number }
+        currency: { type: string }
+        moq: { type: integer }
+        unit: { type: string }
+        supplierName: { type: string }
+        supplierCountry: { type: string }
+    Product:
+      allOf:
+        - $ref: '#/components/schemas/ProductSummary'
+        - type: object
+          required: [description, leadTimeDays, ownerId, photo]
+          properties:
+            description: { type: string }
+            leadTimeDays: { type: integer }
+            ownerId: { type: string, nullable: true }
+            photo: { type: string, nullable: true, description: Image data URL }
+    ProductPage:
+      type: object
+      required: [items, nextCursor, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ProductSummary' }
+        nextCursor: { type: string, nullable: true }
+        total: { type: integer }
+    ProductInput:
+      type: object
+      required: [name, category, description, price, currency, moq, unit, leadTimeDays, photo]
+      properties:
+        name: { type: string, minLength: 3, maxLength: 80 }
+        category: { $ref: '#/components/schemas/Category' }
+        description: { type: string, minLength: 1, maxLength: 500 }
+        price: { type: number, minimum: 0.01 }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        moq: { type: integer, minimum: 1 }
+        unit: { type: string, minLength: 1, maxLength: 20 }
+        leadTimeDays: { type: integer, minimum: 0 }
+        photo: { type: string, nullable: true }

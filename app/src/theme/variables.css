@@ -1,0 +1,44 @@
+/* Colours, spacing and widths are defined only here. */
+:root {
+  --ion-color-primary: #0b5fad;
+  --ion-color-primary-rgb: 11, 95, 173;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #0a5498;
+  --ion-color-primary-tint: #236fb5;
+
+  --app-space-2: 8px;
+  --app-space-3: 12px;
+  --app-space-4: 16px;
+  --app-reading-width: 720px;
+}
+
+.ion-palette-dark {
+  --ion-color-primary: #7ab8f5;
+  --ion-color-primary-rgb: 122, 184, 245;
+  --ion-color-primary-contrast: #000000;
+  --ion-color-primary-contrast-rgb: 0, 0, 0;
+  --ion-color-primary-shade: #6ba2d8;
+  --ion-color-primary-tint: #87bff6;
+}
+
+.app-column {
+  max-width: var(--app-reading-width);
+  margin: 0 auto;
+}
+
+ion-button,
+ion-item {
+  --min-height: 48px;
+}
+
+ion-button {
+  min-height: 48px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

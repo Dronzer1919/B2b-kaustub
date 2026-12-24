@@ -1,0 +1,17 @@
+{
+  "count": 10000,
+  "currency": "USD",
+  "users": [
+    { "id": "u-supplier", "name": "Demo Supplier", "email": "supplier@example.com", "password": "password123", "role": "supplier" },
+    { "id": "u-buyer", "name": "Demo Buyer", "email": "buyer@example.com", "password": "password123", "role": "buyer" }
+  ],
+  "suppliers": [
+    { "name": "Example Electronics Co", "country": "India" },
+    { "name": "Sample Foods Ltd", "country": "Vietnam" },
+    { "name": "Demo Trading", "country": "Germany" }
+  ],
+  "templates": [
+    { "category": "electronics", "unit": "piece", "description": "Sample electronics item for development." },
+    { "category": "grocery", "unit": "case", "description": "Sample shelf-stable grocery item for development." }
+  ]
+}
