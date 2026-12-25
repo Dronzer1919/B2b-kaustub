@@ -11,11 +11,10 @@ import {
   IonRouterLink,
   IonSelect,
   IonSelectOption,
-  IonTitle,
-  IonToolbar,
 } from '@ionic/angular';
 import { SessionStore } from '../../core/data/session.store';
 import { ThemeStore } from '../../core/data/theme.store';
+import { SiteHeader } from '../../layout/site-header';
 import { AppShellService } from '../../core/platform/app-shell.service';
 
 @Component({
@@ -31,19 +30,20 @@ import { AppShellService } from '../../core/platform/app-shell.service';
     IonRouterLink,
     IonSelect,
     IonSelectOption,
-    IonTitle,
-    IonToolbar,
+    SiteHeader,
   ],
   template: `
     <ion-header>
-      <ion-toolbar><ion-title i18n>Account</ion-title></ion-toolbar>
+      <app-site-header />
     </ion-header>
     <ion-content>
       <div class="app-column ion-padding">
+        <h1 class="page-title" i18n>My account</h1>
         <div class="grid">
           <a class="card lift" routerLink="/requests"><strong i18n>Quote requests</strong></a>
           <a class="card lift" routerLink="/orders"><strong i18n>Orders</strong></a>
-          <a class="card lift" routerLink="/item/new"><strong i18n>Add a product</strong></a>
+          <a class="card lift" routerLink="/messages"><strong i18n>Messages</strong></a>
+          <a class="card lift" routerLink="/console"><strong i18n>Business console</strong></a>
         </div>
         <ion-list class="card ion-margin-top">
           @if (session.user(); as user) {

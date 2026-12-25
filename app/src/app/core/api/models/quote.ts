@@ -3,7 +3,10 @@
 
 export interface Quote {
   currency: string;
+  id: string;
   leadTimeDays: number;
+  supplierId: string;
+  supplierName: string;
   terms: string;
   unitPrice: number;
   validUntil: string;

@@ -3,19 +3,25 @@
 
 export interface Supplier {
   about: string;
+  businessType: string;
   capabilities: Array<string>;
 
   /**
    * Supplier-provided claims
    */
   certifications: Array<string>;
+  city: string;
   country: string;
+  cover: string;
+  employees: string;
+  factorySize: number;
   id: string;
   name: string;
   onTimePercent: number;
   productCount: number;
   rating: number;
   responseHours: number;
+  responseRate: number;
   reviews: number;
   shipsTo: Array<string>;
   verified: boolean;

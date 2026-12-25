@@ -3,10 +3,13 @@
 
 import { Attribute } from '../models/attribute';
 import { ProductSummary } from '../models/product-summary';
+import { Review } from '../models/review';
 import { Tier } from '../models/tier';
 export type Product = ProductSummary & {
 'tiers'?: Array<Tier>;
 'attributes'?: Array<Attribute>;
+'images'?: Array<string>;
+'reviewList'?: Array<Review>;
 'description': string;
 'leadTimeDays': number;
 'ownerId': string | null;

@@ -1,23 +1,17 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
-  IonBackButton,
-  IonButton,
-  IonButtons,
   IonContent,
   IonHeader,
-  IonInput,
-  IonRouterLink,
-  IonTextarea,
-  IonTitle,
-  IonToolbar,
+  IonRouterLinkWithHref,
   NavController,
   ViewWillEnter,
 } from '@ionic/angular';
 import { SessionStore } from '../../core/data/session.store';
-import { Rfq, TradeStore } from '../../core/data/trade.store';
+import { Quote, Rfq, TradeStore } from '../../core/data/trade.store';
 import { asAppError } from '../../core/http/app-error';
+import { SiteHeader } from '../../layout/site-header';
 import { Notifier } from '../../shared/ui/notifier.service';
 import { StateView } from '../../shared/ui/state-view';
 
@@ -27,33 +21,38 @@ import { StateView } from '../../shared/ui/state-view';
     CurrencyPipe,
     DatePipe,
     RouterLink,
+    SiteHeader,
     StateView,
-    IonBackButton,
-    IonButton,
-    IonButtons,
     IonContent,
     IonHeader,
-    IonInput,
-    IonRouterLink,
-    IonTextarea,
-    IonTitle,
-    IonToolbar,
+    IonRouterLinkWithHref,
   ],
+  styles: `
+    .quote {
+      padding: 10px 0;
+      border-top: 1px solid var(--app-border);
+    }
+    form {
+      display: grid;
+      gap: 8px;
+    }
+  `,
   template: `
-    <ion-header>
-      <ion-toolbar>
-        <ion-buttons slot="start"><ion-back-button defaultHref="/account" /></ion-buttons>
-        <ion-title i18n>Quote requests</ion-title>
-      </ion-toolbar>
-    </ion-header>
+    <ion-header><app-site-header /></ion-header>
     <ion-content>
-      <div class="app-column ion-padding">
+      <main class="app-column ion-padding">
+        <div class="row spread">
+          <h1 class="page-title" i18n>Quote requests</h1>
+          @if (!supplier()) {
+            <a class="btn small" routerLink="/rfq/new" i18n>New request</a>
+          }
+        </div>
         @if (!session.user()) {
-          <div class="empty">
+          <div class="panel">
             <p i18n>Sign in to see your quote requests.</p>
-            <ion-button routerLink="/sign-in" [queryParams]="{ returnUrl: '/requests' }" i18n>
-              Sign in
-            </ion-button>
+            <a class="btn" routerLink="/sign-in" [queryParams]="{ returnUrl: '/requests' }" i18n
+              >Sign in</a
+            >
           </div>
         } @else if (failure()) {
           <app-state-view state="error" [message]="failure()" (retry)="load()" />
@@ -61,7 +60,7 @@ import { StateView } from '../../shared/ui/state-view';
           <app-state-view state="loading" />
         } @else {
           @for (r of rfqs(); track r.id) {
-            <article class="card rise">
+            <article class="panel" [attr.data-rfq]="r.id">
               <div class="row spread">
                 <strong>{{ r.productName }}</strong>
                 <span class="pill" [class.good]="r.status !== 'open'">{{ labels[r.status] }}</span>
@@ -69,65 +68,78 @@ import { StateView } from '../../shared/ui/state-view';
               <p class="muted">
                 {{ r.quantity }} {{ r.unit }} → {{ r.destination }} ·
                 {{ r.createdAt | date: 'medium' }}
+                @if (r.targetPrice) {
+                  · <span i18n>Target {{ r.targetPrice | currency: 'USD' }}</span>
+                }
                 @if (r.targetDate) {
                   · <span i18n>Needed by {{ r.targetDate | date }}</span>
                 }
+                @if (supplier()) {
+                  · {{ r.buyerName }}
+                }
               </p>
-              <p>{{ supplier() ? r.buyerName : r.supplierName }}</p>
               @if (r.message) {
                 <p>“{{ r.message }}”</p>
               }
-              @if (r.quote; as q) {
-                <p>
-                  <span class="price">{{ q.unitPrice | currency: q.currency }}</span>
-                  <span i18n> per {{ r.unit }} · {{ q.leadTimeDays }} days lead time</span>
-                </p>
-                <p class="muted">{{ q.terms }}</p>
-                <p class="muted" i18n>Valid until {{ q.validUntil | date }}</p>
+              @for (q of r.quotes; track q.id) {
+                <div class="quote">
+                  <div class="row spread">
+                    <a [routerLink]="['/suppliers', q.supplierId]">{{ q.supplierName }}</a>
+                    <span>
+                      <strong class="price">{{ q.unitPrice | currency: q.currency }}</strong>
+                      / {{ r.unit }}
+                    </span>
+                  </div>
+                  <p class="muted" i18n>
+                    Total {{ q.unitPrice * r.quantity | currency: q.currency }} ·
+                    {{ q.leadTimeDays }} days lead time · valid until {{ q.validUntil | date }}
+                  </p>
+                  <p class="muted">{{ q.terms }}</p>
+                  @if (!supplier() && r.status === 'quoted') {
+                    <button
+                      type="button"
+                      class="btn small"
+                      [disabled]="busy()"
+                      (click)="accept(r, q)"
+                      i18n
+                    >
+                      Accept and order
+                    </button>
+                  }
+                </div>
+              } @empty {
+                <p class="muted" i18n>No quotes yet.</p>
               }
               @if (supplier() && r.status !== 'accepted') {
-                <div class="fields">
-                  <ion-input
-                    #price
-                    type="number"
-                    fill="outline"
-                    label="Unit price"
-                    i18n-label
-                    labelPlacement="stacked"
-                  />
-                  <ion-input
-                    #days
-                    type="number"
-                    fill="outline"
-                    label="Lead time (days)"
-                    i18n-label
-                    labelPlacement="stacked"
-                  />
-                </div>
-                <ion-textarea
-                  #terms
-                  fill="outline"
-                  label="Terms"
-                  i18n-label
-                  labelPlacement="stacked"
-                />
-                <ion-button (click)="quote(r, price.value, days.value, terms.value)" i18n>
-                  Send quote
-                </ion-button>
-              } @else if (!supplier() && r.status === 'quoted') {
-                <ion-button (click)="accept(r)" [disabled]="busy()" i18n
-                  >Accept and order</ion-button
+                <form
+                  (submit)="$event.preventDefault(); quote(r, price.value, days.value, terms.value)"
                 >
+                  <div class="fields">
+                    <label class="field">
+                      <span i18n>Unit price (USD)</span>
+                      <input #price type="number" step="0.01" />
+                    </label>
+                    <label class="field">
+                      <span i18n>Lead time (days)</span>
+                      <input #days type="number" />
+                    </label>
+                  </div>
+                  <label class="field">
+                    <span i18n>Terms</span>
+                    <textarea #terms rows="2" maxlength="300"></textarea>
+                  </label>
+                  <button type="submit" class="btn small" i18n>Send quote</button>
+                </form>
               }
             </article>
           } @empty {
-            <div class="empty">
-              <p i18n>No quote requests yet. Open a product and choose “Request a quote”.</p>
-              <ion-button routerLink="/catalog" i18n>Browse products</ion-button>
+            <div class="panel">
+              <p i18n>No quote requests yet.</p>
+              <a class="btn" routerLink="/rfq/new" i18n>Post a request</a>
             </div>
           }
         }
-      </div>
+      </main>
     </ion-content>
   `,
 })
@@ -140,15 +152,12 @@ export class RequestsPage implements ViewWillEnter {
   protected readonly rfqs = signal<Rfq[] | null>(null);
   protected readonly failure = signal('');
   protected readonly busy = signal(false);
+  protected readonly supplier = computed(() => this.session.user()?.role === 'supplier');
   protected readonly labels: Record<Rfq['status'], string> = {
     open: $localize`Waiting for quote`,
     quoted: $localize`Quoted`,
     accepted: $localize`Accepted`,
   };
-
-  protected supplier(): boolean {
-    return this.session.user()?.role === 'supplier';
-  }
 
   ionViewWillEnter(): void {
     this.rfqs.set(null);
@@ -164,12 +173,12 @@ export class RequestsPage implements ViewWillEnter {
     }
   }
 
-  protected async quote(rfq: Rfq, price: unknown, days: unknown, terms: unknown): Promise<void> {
+  protected async quote(rfq: Rfq, price: string, days: string, terms: string): Promise<void> {
     try {
       await this.trade.sendQuote(rfq.id, {
         unitPrice: Number(price),
-        leadTimeDays: days === '' || days == null ? NaN : Number(days),
-        terms: String(terms ?? ''),
+        leadTimeDays: days === '' ? NaN : Number(days),
+        terms,
       });
       await this.notifier.show($localize`Quote sent.`);
       await this.load();
@@ -178,11 +187,11 @@ export class RequestsPage implements ViewWillEnter {
     }
   }
 
-  protected async accept(rfq: Rfq): Promise<void> {
+  protected async accept(rfq: Rfq, quote: Quote): Promise<void> {
     this.busy.set(true);
     try {
-      await this.trade.acceptQuote(rfq.id);
-      await this.notifier.show($localize`Quote accepted. Order placed.`);
+      await this.trade.acceptQuote(rfq.id, quote.id);
+      await this.notifier.show($localize`Quote accepted. Pay to start production.`);
       await this.nav.navigateForward('/orders');
     } catch (error) {
       await this.notifier.show(asAppError(error).message);

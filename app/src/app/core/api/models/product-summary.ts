@@ -5,11 +5,12 @@ import { Category } from '../models/category';
 export interface ProductSummary {
 
   /**
-   * Illustration key when there is no photo
+   * Photo key when the supplier uploaded none
    */
   art?: string;
   category: Category;
   currency: string;
+  discountPercent?: number;
 
   /**
    * Descriptive title shown above the listing name
@@ -27,6 +28,7 @@ export interface ProductSummary {
   price: number;
   rating?: number;
   reviews?: number;
+  samplePrice?: number;
   shipsTo?: Array<string>;
   subcategory?: string;
   supplierCountry: string;

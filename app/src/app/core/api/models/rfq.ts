@@ -8,12 +8,12 @@ export interface Rfq {
   destination: string;
   id: string;
   message: string;
-  productId: string;
+  productId: string | null;
   productName: string;
   quantity: number;
-  quote: Quote | null;
+  quotes: Array<Quote>;
   status: 'open' | 'quoted' | 'accepted';
-  supplierName: string;
   targetDate: string | null;
+  targetPrice?: number;
   unit: string;
 }

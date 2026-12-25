@@ -34,10 +34,16 @@ describe('Cart and ordering', () => {
     await signIn('buyer');
     const trade = TestBed.inject(TradeStore);
     const order = (quantity: number, destination: string) =>
-      trade.placeOrder({ destination, lines: [{ productId: 'p-5', quantity }] });
+      trade.placeOrder({
+        destination,
+        shippingMethod: 'sea',
+        paymentMethod: 'bank',
+        address: { company: 'A', contact: 'B', line1: 'C', city: 'D', postalCode: '1' },
+        lines: [{ productId: 'p-5', quantity }],
+      });
     await expect(order(1, 'India')).rejects.toMatchObject({ kind: expect.any(String) });
     await expect(order(1000, 'Atlantis')).rejects.toMatchObject({ kind: expect.any(String) });
-    expect((await order(1000, 'India')).status).toBe('placed');
+    expect((await order(1000, 'India'))[0].status).toBe('pending_payment');
   });
 
   it('turns an accepted quote into an order with the quoted price', async () => {
@@ -50,7 +56,7 @@ describe('Cart and ordering', () => {
       message: '',
     });
     expect(rfq.status).toBe('quoted');
-    const order = await trade.acceptQuote(rfq.id);
-    expect(order.lines[0].unitPrice).toBe(rfq.quote!.unitPrice);
+    const order = await trade.acceptQuote(rfq.id, rfq.quotes[0].id);
+    expect(order.lines[0].unitPrice).toBe(rfq.quotes[0].unitPrice);
   });
 });

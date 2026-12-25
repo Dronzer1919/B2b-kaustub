@@ -1,0 +1,279 @@
+<ion-header><app-site-header /></ion-header>
+<ion-content>
+  <main class="app-wide">
+    @if (product(); as p) {
+      <p class="crumbs muted">
+        <a routerLink="/home" i18n>Home</a> ›
+        <a routerLink="/catalog">{{ p.subcategory ?? p.category }}</a> ›
+        <span>{{ p.headline ?? p.name }}</span>
+      </p>
+      <div class="layout">
+        <div class="main">
+          <section class="panel gallery">
+            @if (p.images?.length) {
+              <img
+                class="big"
+                [src]="photo(p.images![picture()] ?? p.images![0])"
+                [alt]="p.headline ?? p.name"
+              />
+              <div class="thumbs">
+                @for (image of p.images; track $index) {
+                  <button
+                    type="button"
+                    [attr.aria-pressed]="picture() === $index"
+                    [attr.aria-label]="'Picture ' + ($index + 1)"
+                    (click)="picture.set($index)"
+                  >
+                    <img [src]="photo(image)" alt="" />
+                  </button>
+                }
+              </div>
+            }
+          </section>
+
+          <section class="panel">
+            <h2 i18n>Key attributes</h2>
+            <table class="data">
+              <tbody>
+                @for (a of p.attributes ?? []; track a.label) {
+                  <tr>
+                    <th scope="row">{{ a.label }}</th>
+                    <td>{{ a.value }}</td>
+                  </tr>
+                }
+                <tr>
+                  <th scope="row" i18n>Lead time</th>
+                  <td i18n>{{ p.leadTimeDays }} days</td>
+                </tr>
+                <tr>
+                  <th scope="row" i18n>Selling unit</th>
+                  <td>{{ p.unit }}</td>
+                </tr>
+                <tr>
+                  <th scope="row" i18n>Ships to</th>
+                  <td>{{ p.shipsTo?.join(', ') }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section class="panel">
+            <h2 i18n>Product description</h2>
+            <p>{{ p.description }}</p>
+          </section>
+
+          <section class="panel">
+            <h2 i18n>Buyer reviews</h2>
+            @for (r of p.reviewList ?? []; track $index) {
+              <div class="review">
+                <span class="stars" [attr.aria-label]="r.rating + ' of 5'">{{
+                  '★'.repeat(r.rating)
+                }}</span>
+                <p>{{ r.comment }}</p>
+                <span class="muted">{{ r.author }}</span>
+              </div>
+            }
+            <p class="muted" i18n>Reviews are sample data unless written in this demo.</p>
+          </section>
+        </div>
+
+        <div class="side">
+          <section class="panel buy">
+            <h1>{{ p.headline ?? p.name }}</h1>
+            <p class="muted">
+              @if (p.rating) {
+                <span class="stars">★ {{ p.rating }}</span> ({{ p.reviews }}) ·
+              }
+              <span i18n>{{ p.unitsSold ?? 0 }} sold</span> ·
+              <button type="button" class="link" (click)="share()" i18n>Share</button>
+            </p>
+
+            <div class="tiers">
+              @for (tier of tiers(); track tier.minQty) {
+                <button
+                  type="button"
+                  [attr.aria-pressed]="tier.active"
+                  (click)="setQuantity(tier.minQty)"
+                >
+                  <span class="muted">{{ tier.range }} {{ p.unit }}</span>
+                  <strong>{{ tier.unitPrice | currency: p.currency }}</strong>
+                </button>
+              }
+            </div>
+
+            <div class="quantity">
+              <label for="quantity" i18n>Quantity (min. {{ p.moq }})</label>
+              <div class="row">
+                <button
+                  type="button"
+                  class="btn ghost small"
+                  aria-label="Decrease quantity"
+                  i18n-aria-label
+                  [disabled]="quantity() <= p.moq"
+                  (click)="setQuantity(quantity() - p.moq)"
+                >
+                  −
+                </button>
+                <input
+                  #qty
+                  id="quantity"
+                  class="input"
+                  type="number"
+                  [value]="quantity()"
+                  (change)="setQuantity(+qty.value); qty.value = '' + quantity()"
+                />
+                <button
+                  type="button"
+                  class="btn ghost small"
+                  aria-label="Increase quantity"
+                  i18n-aria-label
+                  (click)="setQuantity(quantity() + p.moq)"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+            <p class="row spread" role="status">
+              <span i18n>Subtotal</span>
+              <strong class="price">{{ subtotal() | currency: p.currency }}</strong>
+            </p>
+            <p class="muted small" i18n>
+              To {{ cart.destination() }}. Freight is chosen at checkout; duties and taxes are
+              excluded.
+            </p>
+            @if (!eligible()) {
+              <p role="alert" i18n>This supplier does not ship to {{ cart.destination() }}.</p>
+            }
+
+            <button
+              type="button"
+              class="btn block"
+              [disabled]="!eligible()"
+              (click)="startOrder(p)"
+              i18n
+            >
+              Start order
+            </button>
+            <button
+              type="button"
+              class="btn ghost block"
+              [disabled]="!eligible()"
+              (click)="addToCart(p)"
+              i18n
+            >
+              Add to cart
+            </button>
+            <button
+              type="button"
+              class="btn ghost block"
+              [disabled]="!eligible()"
+              [attr.aria-expanded]="quoting()"
+              (click)="toggleQuote(p)"
+              i18n
+            >
+              Request a quote
+            </button>
+            @if (quoting()) {
+              <form
+                class="quote"
+                (submit)="$event.preventDefault(); requestQuote(p, date.value, note.value)"
+              >
+                <label class="field">
+                  <span i18n>Needed by (optional)</span>
+                  <input #date type="date" />
+                </label>
+                <label class="field">
+                  <span i18n>Message to supplier</span>
+                  <textarea #note rows="3" maxlength="500"></textarea>
+                </label>
+                @if (problem()) {
+                  <p role="alert">{{ problem() }}</p>
+                }
+                <button type="submit" class="btn block" [disabled]="busy()" i18n>
+                  Send request
+                </button>
+              </form>
+            }
+            @if (p.samplePrice) {
+              <p class="row spread sample">
+                <span i18n>Sample: {{ p.samplePrice | currency: p.currency }} / {{ p.unit }}</span>
+                <button
+                  type="button"
+                  class="link"
+                  [disabled]="!eligible()"
+                  (click)="orderSample(p)"
+                  i18n
+                >
+                  Order sample
+                </button>
+              </p>
+            }
+            @if (mine()) {
+              <a class="btn ghost block" [routerLink]="['/item', p.id, 'edit']" i18n
+                >Edit product</a
+              >
+            }
+            <ul class="protect muted">
+              <li i18n>Payment is held until you confirm receipt (simulated)</li>
+              <li i18n>Order timeline with tracking number</li>
+            </ul>
+          </section>
+
+          <section class="panel">
+            <div class="row spread">
+              <strong>{{ p.supplierName }}</strong>
+              @if (p.verified) {
+                <span class="pill good" i18n>Verified</span>
+              }
+            </div>
+            @if (supplier(); as s) {
+              <p class="muted small" i18n>
+                {{ s.businessType }} · {{ s.years }} yrs · {{ s.city }}, {{ s.country }}
+              </p>
+              <dl>
+                <div>
+                  <dt i18n>On-time delivery</dt>
+                  <dd>{{ s.onTimePercent }}%</dd>
+                </div>
+                <div>
+                  <dt i18n>Response time</dt>
+                  <dd i18n>≤ {{ s.responseHours }} h</dd>
+                </div>
+                <div>
+                  <dt i18n>Response rate</dt>
+                  <dd>{{ s.responseRate }}%</dd>
+                </div>
+              </dl>
+            }
+            <div class="row">
+              <button type="button" class="btn small" (click)="chat(p)" i18n>Chat now</button>
+              @if (p.supplierId) {
+                <a class="btn ghost small" [routerLink]="['/suppliers', p.supplierId]" i18n
+                  >Company profile</a
+                >
+              }
+            </div>
+          </section>
+        </div>
+      </div>
+
+      @if (related().length) {
+        <div class="section-head"><h2 i18n>You may also like</h2></div>
+        <div class="cards">
+          @for (item of related(); track item.id) {
+            <app-product-card [product]="item" />
+          }
+        </div>
+      }
+    } @else if (failure(); as error) {
+      <app-state-view
+        [state]="error.kind === 'offline' ? 'offline' : 'error'"
+        [message]="error.message"
+        (retry)="load()"
+      />
+    } @else {
+      <app-state-view state="loading" />
+    }
+  </main>
+  <app-site-footer />
+</ion-content>

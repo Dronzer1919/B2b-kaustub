@@ -1,16 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  IonContent,
-  IonHeader,
-  IonRouterLinkWithHref,
-  IonSearchbar,
-  IonTitle,
-  IonToolbar,
-  ViewWillEnter,
-} from '@ionic/angular';
+import { IonContent, IonHeader, IonRouterLinkWithHref, ViewWillEnter } from '@ionic/angular';
 import { Supplier, TradeStore } from '../../core/data/trade.store';
 import { asAppError } from '../../core/http/app-error';
+import { SiteHeader } from '../../layout/site-header';
+import { photo } from '../../shared/brand';
+import { SiteFooter } from '../../shared/ui/site-footer';
 import { StateView } from '../../shared/ui/state-view';
 
 @Component({
@@ -21,26 +16,62 @@ import { StateView } from '../../shared/ui/state-view';
     IonContent,
     IonHeader,
     IonRouterLinkWithHref,
-    IonSearchbar,
-    IonTitle,
-    IonToolbar,
+    SiteHeader,
+    SiteFooter,
   ],
+  styles: `
+    .maker {
+      display: grid;
+      gap: var(--app-space-4);
+    }
+    @media (min-width: 800px) {
+      .maker {
+        grid-template-columns: minmax(0, 1fr) 320px;
+      }
+    }
+    h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+    h2 a {
+      color: inherit;
+    }
+    dl {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--app-space-5);
+      font-size: 0.85rem;
+    }
+    dd {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+    .cover {
+      width: 100%;
+      height: 180px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+  `,
   template: `
-    <ion-header>
-      <ion-toolbar><ion-title i18n>Suppliers</ion-title></ion-toolbar>
-      <ion-toolbar>
-        <ion-searchbar
-          placeholder="Name, country or capability"
-          i18n-placeholder
-          aria-label="Search suppliers"
-          i18n-aria-label
-          (ionInput)="query.set($any($event).detail.value ?? '')"
-        />
-      </ion-toolbar>
-    </ion-header>
+    <ion-header><app-site-header /></ion-header>
     <ion-content>
-      <div class="app-wide">
+      <main class="app-wide">
+        <h1 class="page-title" i18n>Manufacturers</h1>
         <div class="row">
+          <input
+            #box
+            type="search"
+            class="input"
+            style="max-width: 360px"
+            placeholder="Name, country or capability"
+            i18n-placeholder
+            aria-label="Search suppliers"
+            i18n-aria-label
+            (input)="query.set(box.value)"
+          />
           <button
             type="button"
             class="chip"
@@ -58,33 +89,55 @@ import { StateView } from '../../shared/ui/state-view';
         } @else if (!shown().length) {
           <app-state-view state="empty" message="No suppliers match." i18n-message />
         } @else {
-          <div class="grid ion-margin-top">
-            @for (s of shown(); track s.id) {
-              <a class="card lift rise" [routerLink]="['/suppliers', s.id]">
-                <div class="row spread">
-                  <strong>{{ s.name }}</strong>
-                  @if (s.verified) {
-                    <span class="pill good" i18n>Verified</span>
-                  }
-                </div>
-                <p class="muted">
-                  {{ s.country }} · <span i18n>{{ s.years }} years</span>
+          @for (s of shown(); track s.id) {
+            <article class="panel maker ion-margin-top">
+              <div>
+                <h2>
+                  <a [routerLink]="['/suppliers', s.id]">{{ s.name }}</a>
+                </h2>
+                <p class="muted" i18n>
+                  {{ s.businessType }} · {{ s.years }} yrs · {{ s.city }}, {{ s.country }} ·
+                  {{ s.productCount }} offers
                 </p>
-                <p>
-                  <span class="stars">★ {{ s.rating }}</span> ({{ s.reviews }})
-                </p>
+                @if (s.verified) {
+                  <span class="pill good" i18n>Verified</span>
+                }
+                <dl>
+                  <div>
+                    <dt i18n>Rating</dt>
+                    <dd>
+                      <span class="stars">★ {{ s.rating }}</span> ({{ s.reviews }})
+                    </dd>
+                  </div>
+                  <div>
+                    <dt i18n>On-time delivery</dt>
+                    <dd>{{ s.onTimePercent }}%</dd>
+                  </div>
+                  <div>
+                    <dt i18n>Response time</dt>
+                    <dd i18n>≤ {{ s.responseHours }} h</dd>
+                  </div>
+                  <div>
+                    <dt i18n>Floor space</dt>
+                    <dd i18n>{{ s.factorySize }} m²</dd>
+                  </div>
+                </dl>
                 <p class="row">
                   @for (c of s.capabilities; track c) {
                     <span class="pill">{{ c }}</span>
                   }
                 </p>
-                <p class="muted" i18n>{{ s.productCount }} offers</p>
-              </a>
-            }
-          </div>
-          <p class="muted" i18n>Ratings and reviews shown here are sample data.</p>
+                <a class="btn small" routerLink="/messages" [queryParams]="{ supplier: s.id }" i18n
+                  >Contact supplier</a
+                >
+              </div>
+              <img class="cover" [src]="photo(s.cover)" alt="" loading="lazy" />
+            </article>
+          }
+          <p class="muted" i18n>Company figures and ratings shown here are sample data.</p>
         }
-      </div>
+      </main>
+      <app-site-footer />
     </ion-content>
   `,
 })
@@ -93,6 +146,7 @@ export class SuppliersPage implements ViewWillEnter {
 
   protected readonly all = signal<Supplier[] | null>(null);
   protected readonly failure = signal('');
+  protected readonly photo = photo;
   protected readonly query = signal('');
   protected readonly verifiedOnly = signal(false);
   protected readonly shown = computed(() => {

@@ -1,0 +1,95 @@
+{
+  "requests": [
+    {
+      "productId": "p-1",
+      "quantity": 60,
+      "destination": "India",
+      "daysAgo": 1,
+      "message": "Please quote with a regional keyboard layout."
+    },
+    {
+      "productId": "p-3",
+      "quantity": 150,
+      "destination": "Germany",
+      "daysAgo": 3,
+      "message": "Can you ship in two lots?",
+      "quote": {
+        "discount": 0.03,
+        "terms": "Ex-works; two shipments, freight and duties excluded."
+      }
+    },
+    {
+      "productId": "p-8",
+      "quantity": 400,
+      "destination": "India",
+      "daysAgo": 4,
+      "message": "Need lot numbers on the packing list.",
+      "quote": {
+        "discount": 0.05,
+        "terms": "Sample quote. Freight, duties and taxes excluded."
+      }
+    }
+  ],
+  "orders": [
+    {
+      "destination": "India",
+      "daysAgo": 2,
+      "status": "paid",
+      "lines": [
+        {
+          "productId": "p-1",
+          "quantity": 25
+        }
+      ]
+    },
+    {
+      "destination": "India",
+      "daysAgo": 6,
+      "status": "shipped",
+      "lines": [
+        {
+          "productId": "p-5",
+          "quantity": 50
+        }
+      ]
+    },
+    {
+      "destination": "Singapore",
+      "daysAgo": 19,
+      "status": "completed",
+      "lines": [
+        {
+          "productId": "p-4",
+          "quantity": 200
+        }
+      ]
+    }
+  ],
+  "sourcing": {
+    "title": "Countertop barcode scanners for 40 stores",
+    "category": "electronics",
+    "quantity": 200,
+    "unit": "piece",
+    "destination": "India",
+    "targetPrice": 45,
+    "daysAgo": 2,
+    "message": "USB, 2D codes, 12 months warranty."
+  },
+  "conversations": [
+    {
+      "supplierId": "s-1",
+      "productId": "p-1",
+      "daysAgo": 1,
+      "messages": [
+        {
+          "from": "buyer",
+          "text": "Can you supply 25 units with a regional keyboard?"
+        },
+        {
+          "from": "supplier",
+          "text": "Yes. The regional layout adds three days to the lead time."
+        }
+      ]
+    }
+  ]
+}

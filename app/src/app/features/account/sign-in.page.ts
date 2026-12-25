@@ -1,4 +1,5 @@
 import { Component, inject, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   IonBackButton,
@@ -9,6 +10,7 @@ import {
   IonInput,
   IonItem,
   IonList,
+  IonRouterLinkWithHref,
   IonText,
   IonTitle,
   IonToolbar,
@@ -21,6 +23,8 @@ import { asAppError } from '../../core/http/app-error';
   selector: 'app-sign-in',
   imports: [
     ReactiveFormsModule,
+    RouterLink,
+    IonRouterLinkWithHref,
     IonBackButton,
     IonButton,
     IonButtons,
@@ -53,6 +57,7 @@ import { asAppError } from '../../core/http/app-error';
           <button type="button" class="chip" (click)="demo('supplier')" i18n>
             Fill demo supplier
           </button>
+          <button type="button" class="chip" (click)="demo('admin')" i18n>Fill demo admin</button>
         </div>
         <ion-list>
           <ion-item>
@@ -94,6 +99,9 @@ import { asAppError } from '../../core/http/app-error';
             <span i18n>Sign in</span>
           }
         </ion-button>
+        <p class="ion-text-center">
+          <a routerLink="/register" i18n>New here? Create a buyer account</a>
+        </p>
       </form>
     </ion-content>
   `,
@@ -120,7 +128,7 @@ export class SignInPage {
   protected readonly busy = signal(false);
 
   /** The accounts of the local mock, listed in the README. */
-  protected demo(role: 'buyer' | 'supplier'): void {
+  protected demo(role: 'buyer' | 'supplier' | 'admin'): void {
     this.form.setValue({ email: `${role}@example.com`, password: 'password123' });
   }
 

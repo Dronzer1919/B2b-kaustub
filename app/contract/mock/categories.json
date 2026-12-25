@@ -1,0 +1,52 @@
+[
+  {
+    "name": "Computers",
+    "category": "electronics",
+    "image": "laptop"
+  },
+  {
+    "name": "Point of sale",
+    "category": "electronics",
+    "image": "scanner"
+  },
+  {
+    "name": "Accessories",
+    "category": "electronics",
+    "image": "headset"
+  },
+  {
+    "name": "Networking & security",
+    "category": "electronics",
+    "image": "router"
+  },
+  {
+    "name": "Power & storage",
+    "category": "electronics",
+    "image": "ssd"
+  },
+  {
+    "name": "Rice & grains",
+    "category": "grocery",
+    "image": "rice"
+  },
+  {
+    "name": "Beverages",
+    "category": "grocery",
+    "image": "coffee"
+  },
+  {
+    "name": "Oils & spices",
+    "category": "grocery",
+    "image": "oliveoil"
+  },
+  {
+    "name": "Pantry",
+    "category": "grocery",
+    "image": "pasta"
+  },
+  {
+    "name": "Snacks & sweeteners",
+    "category": "grocery",
+    "image": "cashews"
+  }
+]

@@ -1,0 +1,85 @@
+{
+  "banners": [
+    {
+      "title": "Stock your stores for the new quarter",
+      "subtitle": "Point-of-sale hardware with tiered pricing and low minimum orders.",
+      "cta": "Shop point of sale",
+      "subcategory": "Point of sale",
+      "image": "postablet"
+    },
+    {
+      "title": "Bulk staples, traceable lots",
+      "subtitle": "Rice, spices and oils from suppliers who list their certifications.",
+      "cta": "Shop rice & grains",
+      "subcategory": "Rice & grains",
+      "image": "rice"
+    },
+    {
+      "title": "One request, several quotes",
+      "subtitle": "Post a sourcing request and compare supplier offers side by side.",
+      "cta": "Post a request",
+      "link": "/rfq/new",
+      "image": "containers"
+    }
+  ],
+  "hotSearches": [
+    {
+      "term": "Laptop",
+      "image": "laptop"
+    },
+    {
+      "term": "Barcode Scanner",
+      "image": "scanner"
+    },
+    {
+      "term": "Coffee",
+      "image": "coffee"
+    },
+    {
+      "term": "Rice",
+      "image": "rice"
+    },
+    {
+      "term": "Printer",
+      "image": "printer"
+    },
+    {
+      "term": "Honey",
+      "image": "honey"
+    },
+    {
+      "term": "Router",
+      "image": "router"
+    },
+    {
+      "term": "Olive Oil",
+      "image": "oliveoil"
+    },
+    {
+      "term": "Headset",
+      "image": "headset"
+    },
+    {
+      "term": "Pasta",
+      "image": "pasta"
+    }
+  ],
+  "valueProps": [
+    {
+      "title": "Tiered factory pricing",
+      "text": "Unit price drops as the order quantity rises."
+    },
+    {
+      "title": "Samples before bulk",
+      "text": "Order one sample unit before committing to the minimum."
+    },
+    {
+      "title": "Payment held until receipt",
+      "text": "Demo flow: the supplier is paid after you confirm delivery."
+    },
+    {
+      "title": "Multi-supplier quotes",
+      "text": "One sourcing request reaches every matching supplier."
+    }
+  ]
+}

@@ -2,29 +2,24 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
-  IonBackButton,
-  IonButton,
-  IonButtons,
   IonContent,
   IonHeader,
-  IonInput,
-  IonRouterLink,
-  IonSelect,
-  IonSelectOption,
-  IonTextarea,
-  IonTitle,
-  IonToolbar,
+  IonRouterLinkWithHref,
+  NavController,
   ViewWillEnter,
 } from '@ionic/angular';
 import { CartStore, unitPriceFor } from '../../core/data/cart.store';
-import { Product, ProductStore } from '../../core/data/product.store';
+import { Product, ProductStore, ProductSummary } from '../../core/data/product.store';
 import { RecentStore } from '../../core/data/recent.store';
 import { SessionStore } from '../../core/data/session.store';
-import { TradeStore } from '../../core/data/trade.store';
+import { Supplier, TradeStore } from '../../core/data/trade.store';
 import { AppError, asAppError } from '../../core/http/app-error';
 import { ShareService } from '../../core/platform/share.service';
-import { DESTINATIONS, imageFor } from '../../shared/brand';
+import { SiteHeader } from '../../layout/site-header';
+import { imageFor, photo } from '../../shared/brand';
 import { Notifier } from '../../shared/ui/notifier.service';
+import { ProductCard } from '../../shared/ui/product-card';
+import { SiteFooter } from '../../shared/ui/site-footer';
 import { StateView } from '../../shared/ui/state-view';
 
 @Component({
@@ -32,266 +27,16 @@ import { StateView } from '../../shared/ui/state-view';
   imports: [
     CurrencyPipe,
     RouterLink,
+    ProductCard,
+    SiteFooter,
+    SiteHeader,
     StateView,
-    IonBackButton,
-    IonButton,
-    IonButtons,
     IonContent,
     IonHeader,
-    IonInput,
-    IonRouterLink,
-    IonSelect,
-    IonSelectOption,
-    IonTextarea,
-    IonTitle,
-    IonToolbar,
+    IonRouterLinkWithHref,
   ],
-  styles: `
-    .layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--app-space-4);
-      align-items: start;
-    }
-    @media (min-width: 800px) {
-      .layout {
-        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-      }
-    }
-    img {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 4 / 3;
-      object-fit: cover;
-      border-radius: var(--app-radius);
-      margin-bottom: var(--app-space-4);
-    }
-    h1 {
-      font-size: 1.6rem;
-      font-weight: 800;
-      margin: 0 0 8px;
-    }
-    .big {
-      font-size: 2rem;
-    }
-    dl {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 8px var(--app-space-4);
-      margin: 0;
-    }
-    dd {
-      margin: 0;
-      font-weight: 600;
-    }
-    .stepper ion-input {
-      max-width: 140px;
-      text-align: center;
-    }
-  `,
-  template: `
-    <ion-header>
-      <ion-toolbar>
-        <ion-buttons slot="start">
-          <ion-back-button defaultHref="/catalog" />
-        </ion-buttons>
-        <ion-title i18n>Product</ion-title>
-        <ion-buttons slot="end">
-          <ion-button (click)="share()" [disabled]="!product()" i18n>Share</ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
-    <ion-content>
-      <div class="app-wide">
-        @if (product(); as p) {
-          <div class="layout rise">
-            <div>
-              <img [src]="image(p)" [alt]="p.headline ?? p.name" width="400" height="300" />
-              <section class="card">
-                <h2 i18n>Details</h2>
-                <p>{{ p.description }}</p>
-                <dl>
-                  @for (a of p.attributes ?? []; track a.label) {
-                    <dt class="muted">{{ a.label }}</dt>
-                    <dd>{{ a.value }}</dd>
-                  }
-                  <dt class="muted" i18n>Lead time</dt>
-                  <dd i18n>
-                    {p.leadTimeDays, plural, =1 {1 day} other {{{ p.leadTimeDays }} days}}
-                  </dd>
-                  <dt class="muted" i18n>Ships to</dt>
-                  <dd>{{ p.shipsTo?.join(', ') }}</dd>
-                </dl>
-              </section>
-            </div>
-
-            <div>
-              <section class="card">
-                <h1>{{ p.headline ?? p.name }}</h1>
-                @if (p.headline) {
-                  <p class="muted">{{ p.name }}</p>
-                }
-                <p>
-                  <strong class="price big">{{ p.price | currency: p.currency }}</strong>
-                  <span class="muted" i18n> per {{ p.unit }} · MOQ {{ p.moq }}</span>
-                </p>
-                @if (discounts().length) {
-                  <div class="row">
-                    @for (tier of discounts(); track tier.minQty) {
-                      <button type="button" class="chip" (click)="setQuantity(tier.minQty)">
-                        {{ tier.minQty }}+ : {{ tier.unitPrice | currency: p.currency }}
-                      </button>
-                    }
-                  </div>
-                }
-
-                <div class="row stepper ion-margin-top">
-                  <ion-button
-                    fill="outline"
-                    aria-label="Decrease quantity"
-                    i18n-aria-label
-                    [disabled]="quantity() <= p.moq"
-                    (click)="setQuantity(quantity() - p.moq)"
-                    >−</ion-button
-                  >
-                  <ion-input
-                    type="number"
-                    fill="outline"
-                    aria-label="Quantity"
-                    i18n-aria-label
-                    [value]="quantity()"
-                    (ionChange)="setQuantity(+($event.detail.value ?? 0))"
-                  />
-                  <ion-button
-                    fill="outline"
-                    aria-label="Increase quantity"
-                    i18n-aria-label
-                    (click)="setQuantity(quantity() + p.moq)"
-                    >+</ion-button
-                  >
-                </div>
-                <p role="status">
-                  <span class="muted" i18n>Subtotal</span>
-                  <strong> {{ subtotal() | currency: p.currency }}</strong>
-                </p>
-
-                <ion-select
-                  label="Deliver to"
-                  i18n-label
-                  labelPlacement="stacked"
-                  fill="outline"
-                  interface="popover"
-                  [value]="cart.destination()"
-                  (ionChange)="cart.setDestination($event.detail.value)"
-                >
-                  @for (d of destinations; track d) {
-                    <ion-select-option [value]="d">{{ d }}</ion-select-option>
-                  }
-                </ion-select>
-                @if (!eligible()) {
-                  <p role="alert" i18n>This supplier does not ship to {{ cart.destination() }}.</p>
-                }
-
-                <ion-button expand="block" [disabled]="!eligible()" (click)="addToCart(p)" i18n>
-                  Add to cart
-                </ion-button>
-                <ion-button
-                  expand="block"
-                  fill="outline"
-                  [disabled]="!eligible()"
-                  [attr.aria-expanded]="quoting()"
-                  (click)="quoting.set(!quoting())"
-                  i18n
-                >
-                  Request a quote
-                </ion-button>
-
-                @if (quoting()) {
-                  @if (session.user()) {
-                    <div class="rise">
-                      <ion-input
-                        #date
-                        type="date"
-                        fill="outline"
-                        label="Needed by (optional)"
-                        i18n-label
-                        labelPlacement="stacked"
-                      />
-                      <ion-textarea
-                        #note
-                        class="ion-margin-vertical"
-                        fill="outline"
-                        label="Message to supplier"
-                        i18n-label
-                        labelPlacement="stacked"
-                        [autoGrow]="true"
-                        [maxlength]="500"
-                      />
-                      @if (problem()) {
-                        <p role="alert">{{ problem() }}</p>
-                      }
-                      <ion-button
-                        expand="block"
-                        [disabled]="busy()"
-                        (click)="requestQuote(p, date.value, note.value)"
-                        i18n
-                      >
-                        Send request
-                      </ion-button>
-                    </div>
-                  } @else {
-                    <ion-button
-                      expand="block"
-                      fill="clear"
-                      routerLink="/sign-in"
-                      [queryParams]="{ returnUrl: '/catalog/' + p.id }"
-                      i18n
-                    >
-                      Sign in to request a quote
-                    </ion-button>
-                  }
-                }
-                @if (mine()) {
-                  <ion-button expand="block" [routerLink]="['/item', p.id, 'edit']" i18n>
-                    Edit product
-                  </ion-button>
-                }
-              </section>
-
-              <section class="card">
-                <div class="row spread">
-                  <strong>{{ p.supplierName }}</strong>
-                  @if (p.verified) {
-                    <span class="pill good" i18n>Verified</span>
-                  }
-                </div>
-                <p class="muted">
-                  {{ p.supplierCountry }}
-                  @if (p.rating) {
-                    · <span class="stars">★ {{ p.rating }}</span>
-                  }
-                </p>
-                @if (p.supplierId) {
-                  <ion-button fill="clear" [routerLink]="['/suppliers', p.supplierId]" i18n>
-                    View supplier profile
-                  </ion-button>
-                }
-              </section>
-            </div>
-          </div>
-        } @else if (failure(); as error) {
-          <app-state-view
-            [state]="error.kind === 'offline' ? 'offline' : 'error'"
-            [message]="error.message"
-            (retry)="load()"
-          />
-        } @else {
-          <app-state-view state="loading" />
-        }
-      </div>
-    </ion-content>
-  `,
+  styleUrl: './detail.page.css',
+  templateUrl: './detail.page.html',
 })
 export class DetailPage implements ViewWillEnter {
   readonly id = input.required<string>();
@@ -303,11 +48,14 @@ export class DetailPage implements ViewWillEnter {
   private readonly trade = inject(TradeStore);
   private readonly shareService = inject(ShareService);
   private readonly notifier = inject(Notifier);
+  private readonly nav = inject(NavController);
 
-  protected readonly destinations = DESTINATIONS;
-  protected readonly image = imageFor;
+  protected readonly photo = photo;
   protected readonly product = signal<Product | null>(null);
+  protected readonly supplier = signal<Supplier | null>(null);
+  protected readonly related = signal<ProductSummary[]>([]);
   protected readonly failure = signal<AppError | null>(null);
+  protected readonly picture = signal(0);
   protected readonly quantity = signal(1);
   protected readonly quoting = signal(false);
   protected readonly busy = signal(false);
@@ -316,14 +64,23 @@ export class DetailPage implements ViewWillEnter {
     const user = this.session.user();
     return !!user && this.product()?.ownerId === user.id;
   });
-  /** The first tier is the headline price, so only the cheaper ones are listed. */
-  protected readonly discounts = computed(() => (this.product()?.tiers ?? []).slice(1));
+  protected readonly unitPrice = computed(() => {
+    const product = this.product();
+    return product ? unitPriceFor(product, this.quantity()) : 0;
+  });
+  protected readonly subtotal = computed(() => this.unitPrice() * this.quantity());
   protected readonly eligible = computed(
     () => !!this.product()?.shipsTo?.includes(this.cart.destination()),
   );
-  protected readonly subtotal = computed(() => {
-    const product = this.product();
-    return product ? unitPriceFor(product, this.quantity()) * this.quantity() : 0;
+  /** The quantity range each tier price covers. */
+  protected readonly tiers = computed(() => {
+    const tiers = this.product()?.tiers ?? [];
+    return tiers.map((tier, index) => {
+      const next = tiers[index + 1];
+      const range = next ? `${tier.minQty} - ${next.minQty - 1}` : `≥ ${tier.minQty}`;
+      const active = this.quantity() >= tier.minQty && !(next && this.quantity() >= next.minQty);
+      return { ...tier, range, active };
+    });
   });
 
   ionViewWillEnter(): void {
@@ -337,10 +94,29 @@ export class DetailPage implements ViewWillEnter {
       const product = await this.products.get(id);
       if (id !== this.id()) return;
       this.product.set(product);
+      this.picture.set(0);
       this.quantity.set(product.moq);
       void this.recent.add(product);
+      await this.loadExtras(product);
     } catch (error) {
       this.failure.set(asAppError(error));
+    }
+  }
+
+  /** The supplier box and related products: the page works without them. */
+  private async loadExtras(product: Product): Promise<void> {
+    try {
+      const [supplier, related] = await Promise.all([
+        product.supplierId ? this.trade.supplier(product.supplierId) : null,
+        this.trade.products(product.subcategory, 24),
+      ]);
+      this.supplier.set(supplier);
+      const kinds = new Map(related.items.map((p) => [p.headline, p]));
+      kinds.delete(product.headline);
+      this.related.set([...kinds.values()].slice(0, 5));
+    } catch {
+      this.supplier.set(null);
+      this.related.set([]);
     }
   }
 
@@ -354,11 +130,35 @@ export class DetailPage implements ViewWillEnter {
     await this.notifier.show($localize`Added to cart.`);
   }
 
-  protected async requestQuote(
-    product: Product,
-    date: unknown,
-    note: string | null | undefined,
-  ): Promise<void> {
+  protected async startOrder(product: Product): Promise<void> {
+    await this.cart.add(product, imageFor(product), this.quantity());
+    await this.nav.navigateForward('/checkout', { queryParams: { only: product.id } });
+  }
+
+  protected async orderSample(product: Product): Promise<void> {
+    await this.nav.navigateForward('/checkout', { queryParams: { sample: product.id } });
+  }
+
+  private signInFirst(product: Product): boolean {
+    if (this.session.user()) return false;
+    void this.nav.navigateForward('/sign-in', {
+      queryParams: { returnUrl: `/catalog/${product.id}` },
+    });
+    return true;
+  }
+
+  protected toggleQuote(product: Product): void {
+    if (!this.signInFirst(product)) this.quoting.set(!this.quoting());
+  }
+
+  protected async chat(product: Product): Promise<void> {
+    if (this.signInFirst(product)) return;
+    await this.nav.navigateForward('/messages', {
+      queryParams: { supplier: product.supplierId, product: product.id },
+    });
+  }
+
+  protected async requestQuote(product: Product, date: string, note: string): Promise<void> {
     this.busy.set(true);
     this.problem.set('');
     try {
@@ -366,11 +166,11 @@ export class DetailPage implements ViewWillEnter {
         productId: product.id,
         quantity: this.quantity(),
         destination: this.cart.destination(),
-        targetDate: typeof date === 'string' && date ? date : null,
-        message: note ?? '',
+        targetDate: date || null,
+        message: note,
       });
       this.quoting.set(false);
-      await this.notifier.show($localize`Request sent. Find it under Quote requests.`);
+      await this.notifier.show($localize`Request sent. Find it under My requests.`);
     } catch (error) {
       this.problem.set(asAppError(error).message);
     } finally {

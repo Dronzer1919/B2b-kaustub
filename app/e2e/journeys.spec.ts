@@ -4,7 +4,7 @@ async function signIn(page: Page, email = 'supplier@example.com', password = 'pa
   const form = page.locator('app-sign-in');
   await form.getByLabel('Email').fill(email);
   await form.getByLabel('Password').fill(password);
-  await form.getByRole('button', { name: 'Sign in' }).click();
+  await form.getByRole('button', { name: 'Sign in', exact: true }).click();
 }
 
 /** Opens the form as a signed-in user. */
@@ -31,7 +31,7 @@ test('wrong sign-in details show an error, then signing in works', async ({ page
   await signIn(page, 'supplier@example.com', 'wrong-password');
   await expect(page.getByRole('alert')).toHaveText('Email or password is incorrect.');
   await signIn(page);
-  await expect(page.locator('app-account').getByText('Demo Supplier')).toBeVisible();
+  await expect(page.locator('app-account ion-list').getByText('Demo Supplier')).toBeVisible();
 });
 
 test('a supplier creates a product with a photo and can find it', async ({ page }, info) => {

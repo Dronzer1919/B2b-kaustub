@@ -1,0 +1,163 @@
+<ion-header><app-site-header /></ion-header>
+<ion-content>
+  <main class="app-wide">
+    <h1 class="sr-only" i18n>{{ brand }} B2B marketplace</h1>
+    @if (home(); as h) {
+      <section class="top">
+        <nav class="panel categories" aria-label="Categories" i18n-aria-label>
+          <h2 i18n>Categories for you</h2>
+          @for (c of h.categories; track c.name) {
+            <a routerLink="/catalog" (click)="browse(c.name)">
+              <img [src]="photo(c.image)" alt="" width="28" height="28" />
+              {{ c.name }}
+            </a>
+          }
+          <a routerLink="/catalog" (click)="browse(null)" i18n>View all ›</a>
+        </nav>
+
+        @if (banner(); as b) {
+          <div class="hero">
+            <img [src]="photo(b.image)" alt="" />
+            <div class="copy">
+              <h2>{{ b.title }}</h2>
+              <p>{{ b.subtitle }}</p>
+              @if (b.link) {
+                <a class="btn" [routerLink]="b.link">{{ b.cta }}</a>
+              } @else {
+                <a class="btn" routerLink="/catalog" (click)="browse(b.subcategory ?? null)">{{
+                  b.cta
+                }}</a>
+              }
+            </div>
+            <div class="dots">
+              <button type="button" aria-label="Previous banner" i18n-aria-label (click)="move(-1)">
+                ‹
+              </button>
+              <span>{{ slide() + 1 }} / {{ h.banners.length }}</span>
+              <button type="button" aria-label="Next banner" i18n-aria-label (click)="move(1)">
+                ›
+              </button>
+            </div>
+          </div>
+        }
+
+        <div class="welcome panel">
+          <h2 i18n>Welcome to {{ brand }}</h2>
+          <a class="tile" routerLink="/rfq/new">
+            <strong i18n>Request for Quotation</strong>
+            <span i18n>Post a sourcing need and compare quotes from several suppliers.</span>
+          </a>
+          <a class="tile" routerLink="/suppliers">
+            <strong i18n>Find manufacturers</strong>
+            <span i18n>Profiles, certifications and response times.</span>
+          </a>
+          <a class="tile" routerLink="/orders">
+            <strong i18n>Track your orders</strong>
+            <span i18n>Payment, production, shipping and receipt.</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <h2 i18n>Sample deals with better prices</h2>
+          <a routerLink="/catalog" (click)="browse(null)" i18n>Explore now ›</a>
+        </div>
+        <div class="deals">
+          @for (p of h.deals; track p.id) {
+            <a class="deal" [routerLink]="['/catalog', p.id]">
+              <img [src]="image(p)" [alt]="p.headline ?? p.name" loading="lazy" />
+              <strong>{{ p.samplePrice ?? p.price | currency: p.currency }}</strong>
+              <span class="off" i18n>{{ p.discountPercent }}% off</span>
+              <span class="muted" i18n>MOQ {{ p.moq }}</span>
+            </a>
+          }
+        </div>
+      </section>
+
+      @if (recent.items().length) {
+        <div class="section-head"><h2 i18n>Recently viewed</h2></div>
+        <div class="deals">
+          @for (item of recent.items(); track item.id) {
+            <a class="deal panel" [routerLink]="['/catalog', item.id]">
+              <img [src]="image(item)" alt="" loading="lazy" />
+              <span>{{ item.headline ?? item.name }}</span>
+              <strong>{{ item.price | currency: item.currency }}</strong>
+            </a>
+          }
+        </div>
+      }
+
+      <div class="section-head"><h2 i18n>Recommended for your business</h2></div>
+      <div class="cards">
+        @for (p of h.recommended; track p.id) {
+          <app-product-card [product]="p" />
+        }
+      </div>
+
+      <div class="section-head"><h2 i18n>Frequently searched</h2></div>
+      <div class="searches">
+        @for (s of h.hotSearches; track s.term) {
+          <a class="panel" routerLink="/catalog" (click)="find(s.term)">
+            <span>{{ s.term }}</span>
+            <img [src]="photo(s.image)" alt="" width="64" height="64" loading="lazy" />
+          </a>
+        }
+      </div>
+
+      <ul class="values panel">
+        @for (v of h.valueProps; track v.title) {
+          <li>
+            <strong>{{ v.title }}</strong>
+            <span class="muted">{{ v.text }}</span>
+          </li>
+        }
+      </ul>
+
+      <div class="section-head">
+        <h2 i18n>Connect with manufacturers</h2>
+        <a routerLink="/suppliers" i18n>All manufacturers ›</a>
+      </div>
+      <div class="makers">
+        @for (entry of h.suppliers; track entry.supplier.id) {
+          @let s = entry.supplier;
+          <article class="panel">
+            <h3>
+              <a [routerLink]="['/suppliers', s.id]">{{ s.name }}</a>
+            </h3>
+            <p class="muted" i18n>
+              Verified · {{ s.years }} yrs · {{ s.city }}, {{ s.country }} · ★ {{ s.rating }}
+            </p>
+            <div class="mini">
+              @for (p of entry.products; track p.id) {
+                <a [routerLink]="['/catalog', p.id]">
+                  <img [src]="image(p)" [alt]="p.headline ?? p.name" loading="lazy" />
+                  <strong>{{ p.price | currency: p.currency }}</strong>
+                </a>
+              }
+            </div>
+          </article>
+        }
+      </div>
+
+      <div class="section-head"><h2 i18n>Explore more wholesale products</h2></div>
+      <div class="cards">
+        @for (p of feed(); track p.id) {
+          <app-product-card [product]="p" />
+        }
+      </div>
+      @if (cursor()) {
+        <p class="center">
+          <button type="button" class="btn ghost" [disabled]="loadingMore()" (click)="more()" i18n>
+            Load more products
+          </button>
+        </p>
+      }
+    } @else if (failure()) {
+      <app-state-view state="error" [message]="failure()" (retry)="load()" />
+    } @else {
+      <app-state-view state="loading" />
+    }
+  </main>
+  <app-site-footer />
+</ion-content>

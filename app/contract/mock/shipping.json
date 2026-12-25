@@ -1,0 +1,23 @@
+[
+  {
+    "id": "sea",
+    "name": "Sea freight",
+    "fee": 120,
+    "percent": 2,
+    "days": 28
+  },
+  {
+    "id": "air",
+    "name": "Air freight",
+    "fee": 180,
+    "percent": 6,
+    "days": 9
+  },
+  {
+    "id": "express",
+    "name": "Express courier",
+    "fee": 60,
+    "percent": 12,
+    "days": 4
+  }
+]

@@ -15,6 +15,7 @@ const types = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
+  '.jpg': 'image/jpeg',
   '.txt': 'text/plain; charset=utf-8',
 };
 
@@ -32,7 +33,8 @@ function compress(encoding, content, key) {
 function send(req, res, status, type, content, cache, key) {
   const accept = req.headers['accept-encoding'] ?? '';
   const headers = { 'content-type': type, 'cache-control': cache, vary: 'accept-encoding' };
-  const encoding = ['br', 'gzip'].find((name) => accept.includes(name));
+  // Photos are already compressed.
+  const encoding = type !== 'image/jpeg' && ['br', 'gzip'].find((name) => accept.includes(name));
   if (encoding) {
     content = compress(encoding, content, key);
     headers['content-encoding'] = encoding;

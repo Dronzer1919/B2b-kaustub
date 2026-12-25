@@ -1,42 +1,14 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  IonButton,
-  IonContent,
-  IonHeader,
-  IonIcon,
-  IonInput,
-  IonRouterLink,
-  IonSelect,
-  IonSelectOption,
-  IonTitle,
-  IonToolbar,
-  NavController,
-} from '@ionic/angular';
+import { IonContent, IonHeader, IonRouterLinkWithHref } from '@ionic/angular';
 import { CartStore, unitPriceFor } from '../../core/data/cart.store';
-import { SessionStore } from '../../core/data/session.store';
-import { TradeStore } from '../../core/data/trade.store';
-import { asAppError } from '../../core/http/app-error';
+import { SiteHeader } from '../../layout/site-header';
 import { DESTINATIONS } from '../../shared/brand';
-import { Notifier } from '../../shared/ui/notifier.service';
 
 @Component({
   selector: 'app-cart',
-  imports: [
-    CurrencyPipe,
-    RouterLink,
-    IonButton,
-    IonContent,
-    IonHeader,
-    IonIcon,
-    IonInput,
-    IonRouterLink,
-    IonSelect,
-    IonSelectOption,
-    IonTitle,
-    IonToolbar,
-  ],
+  imports: [CurrencyPipe, RouterLink, SiteHeader, IonContent, IonHeader, IonRouterLinkWithHref],
   styles: `
     .line {
       display: flex;
@@ -46,42 +18,41 @@ import { Notifier } from '../../shared/ui/notifier.service';
       padding: var(--app-space-3) 0;
       border-top: 1px solid var(--app-border);
     }
-    img {
-      width: 72px;
-      height: 54px;
-      border-radius: 10px;
-      object-fit: cover;
-    }
     .name {
-      flex: 1 1 180px;
+      flex: 1 1 200px;
     }
-    ion-input {
-      width: 110px;
+    .name a {
+      color: inherit;
+    }
+    input[type='number'] {
+      width: 100px;
     }
     h2 {
+      margin: 0 0 8px;
       font-size: 1.05rem;
       font-weight: 700;
     }
+    .empty {
+      text-align: center;
+    }
   `,
   template: `
-    <ion-header>
-      <ion-toolbar><ion-title i18n>Cart</ion-title></ion-toolbar>
-    </ion-header>
+    <ion-header><app-site-header /></ion-header>
     <ion-content>
-      <div class="app-column ion-padding">
+      <main class="app-column ion-padding">
+        <h1 class="page-title" i18n>Cart</h1>
         @if (!cart.count()) {
-          <div class="empty">
-            <ion-icon name="cart-outline" aria-hidden="true" />
+          <div class="panel empty">
             <p i18n>Your cart is empty.</p>
-            <ion-button routerLink="/catalog" i18n>Browse products</ion-button>
+            <a class="btn" routerLink="/catalog" i18n>Browse products</a>
           </div>
         } @else {
           @for (group of cart.groups(); track group.supplier) {
-            <section class="card rise">
+            <section class="panel">
               <h2 i18n>Shipment from {{ group.supplier }}</h2>
               @for (line of group.lines; track line.productId) {
                 <div class="line">
-                  <img [src]="line.image" alt="" width="72" height="54" />
+                  <img class="thumb" [src]="line.image" alt="" />
                   <div class="name">
                     <a [routerLink]="['/catalog', line.productId]">{{ line.name }}</a>
                     <div class="muted">
@@ -91,114 +62,57 @@ import { Notifier } from '../../shared/ui/notifier.service';
                       <div role="alert" i18n>Does not ship to {{ cart.destination() }}.</div>
                     }
                   </div>
-                  <ion-input
+                  <input
+                    #qty
+                    class="input"
                     type="number"
-                    fill="outline"
-                    [label]="'Qty (min ' + line.moq + ')'"
-                    labelPlacement="stacked"
+                    [attr.aria-label]="'Quantity, minimum ' + line.moq"
                     [value]="line.quantity"
-                    (ionChange)="setQuantity(line.productId, $event)"
+                    (change)="setQuantity(line.productId, qty)"
                   />
                   <strong>{{
                     price(line, line.quantity) * line.quantity | currency: line.currency
                   }}</strong>
-                  <ion-button
-                    fill="clear"
-                    color="danger"
-                    (click)="cart.remove(line.productId)"
-                    i18n
-                  >
+                  <button type="button" class="link" (click)="cart.remove(line.productId)" i18n>
                     Remove
-                  </ion-button>
+                  </button>
                 </div>
               }
             </section>
           }
-
-          <section class="card">
-            <ion-select
-              label="Deliver to"
-              i18n-label
-              labelPlacement="stacked"
-              fill="outline"
-              interface="popover"
-              [value]="cart.destination()"
-              (ionChange)="cart.setDestination($event.detail.value)"
-            >
-              @for (d of destinations; track d) {
-                <ion-select-option [value]="d">{{ d }}</ion-select-option>
-              }
-            </ion-select>
+          <section class="panel">
+            <label class="field">
+              <span i18n>Deliver to</span>
+              <select #to (change)="cart.setDestination(to.value)">
+                @for (d of destinations; track d) {
+                  <option [value]="d" [selected]="d === cart.destination()">{{ d }}</option>
+                }
+              </select>
+            </label>
             <p class="row spread">
               <span i18n>Goods total</span>
               <strong class="price">{{ cart.total() | currency: 'USD' }}</strong>
             </p>
-            <p class="muted" i18n>
-              Shipping, duties and taxes are not included. No payment is collected in this preview.
-            </p>
-            @if (failure()) {
-              <p role="alert">{{ failure() }}</p>
-            }
-            @if (session.user()) {
-              <ion-button
-                expand="block"
-                [disabled]="busy() || cart.blocked().length > 0"
-                (click)="place()"
-                i18n
-              >
-                Place order
-              </ion-button>
+            @if (cart.blocked().length) {
+              <p role="alert" i18n>Remove the items that cannot be delivered to continue.</p>
             } @else {
-              <ion-button
-                expand="block"
-                routerLink="/sign-in"
-                [queryParams]="{ returnUrl: '/cart' }"
-                i18n
-              >
-                Sign in to order
-              </ion-button>
+              <a class="btn block" routerLink="/checkout" i18n>Proceed to checkout</a>
             }
           </section>
         }
-      </div>
+      </main>
     </ion-content>
   `,
 })
 export class CartPage {
   protected readonly cart = inject(CartStore);
-  protected readonly session = inject(SessionStore);
-  private readonly trade = inject(TradeStore);
-  private readonly notifier = inject(Notifier);
-  private readonly nav = inject(NavController);
-
   protected readonly destinations = DESTINATIONS;
   protected readonly price = unitPriceFor;
-  protected readonly busy = signal(false);
-  protected readonly failure = signal('');
 
-  protected setQuantity(id: string, event: Event): void {
-    const input = event.target as HTMLIonInputElement;
+  protected setQuantity(id: string, input: HTMLInputElement): void {
     void this.cart.setQuantity(id, Number(input.value)).then(() => {
       // The store may have raised the value to the minimum; show what it kept.
-      input.value = this.cart.lines().find((l) => l.productId === id)?.quantity;
+      input.value = String(this.cart.lines().find((l) => l.productId === id)?.quantity ?? '');
     });
-  }
-
-  protected async place(): Promise<void> {
-    this.busy.set(true);
-    this.failure.set('');
-    try {
-      await this.trade.placeOrder({
-        destination: this.cart.destination(),
-        lines: this.cart.lines().map(({ productId, quantity }) => ({ productId, quantity })),
-      });
-      await this.cart.clear();
-      await this.notifier.show($localize`Order placed.`);
-      await this.nav.navigateForward('/orders');
-    } catch (error) {
-      this.failure.set(asAppError(error).message);
-    } finally {
-      this.busy.set(false);
-    }
   }
 }

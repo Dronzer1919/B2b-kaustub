@@ -1,0 +1,162 @@
+<ion-header><app-site-header /></ion-header>
+
+<ion-content [scrollY]="false">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content />
+  </ion-refresher>
+  <div class="layout">
+    <aside [class.open]="open()" id="filters" aria-label="Filters" i18n-aria-label>
+      <label class="field">
+        <span i18n>Category</span>
+        <select #sub (change)="store.setFilters({ subcategory: sub.value || null })">
+          <option value="" i18n>All categories</option>
+          @for (name of subcategories; track name) {
+            <option [value]="name" [selected]="store.filters().subcategory === name">
+              {{ name }}
+            </option>
+          }
+        </select>
+      </label>
+      <label class="check">
+        <input
+          #verified
+          type="checkbox"
+          [checked]="store.filters().verified"
+          (change)="store.setFilters({ verified: verified.checked })"
+        />
+        <span i18n>Verified suppliers only</span>
+      </label>
+      <label class="field">
+        <span i18n>Max. minimum order</span>
+        <select #moq (change)="store.setFilters({ maxMoq: +moq.value || null })">
+          <option value="" i18n>Any</option>
+          @for (value of moqs; track value) {
+            <option [value]="value" [selected]="store.filters().maxMoq === value">
+              {{ value }}
+            </option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span i18n>Max. unit price (USD)</span>
+        <select #price (change)="store.setFilters({ maxPrice: +price.value || null })">
+          <option value="" i18n>Any</option>
+          @for (value of prices; track value) {
+            <option [value]="value" [selected]="store.filters().maxPrice === value">
+              {{ value }}
+            </option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span i18n>Supplier country</span>
+        <select #country (change)="store.setFilters({ country: country.value || null })">
+          <option value="" i18n>Any</option>
+          @for (value of countries; track value) {
+            <option [value]="value" [selected]="store.filters().country === value">
+              {{ value }}
+            </option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span i18n>Ships to</span>
+        <select #to (change)="store.setFilters({ shipsTo: to.value || null })">
+          <option value="" i18n>Any destination</option>
+          @for (value of destinations; track value) {
+            <option [value]="value" [selected]="store.filters().shipsTo === value">
+              {{ value }}
+            </option>
+          }
+        </select>
+      </label>
+    </aside>
+
+    <section class="results">
+      <div class="bar">
+        <h1 i18n>Products</h1>
+        <span class="muted" role="status" i18n>{{ store.total() }} offers</span>
+        @for (c of categories; track c.value) {
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="store.filters().category === c.value"
+            (click)="setCategory(c.value)"
+          >
+            {{ c.label }}
+          </button>
+        }
+        <button
+          type="button"
+          class="chip toggle"
+          aria-controls="filters"
+          [attr.aria-expanded]="open()"
+          (click)="open.set(!open())"
+        >
+          <span i18n>Filters</span>
+        </button>
+        @for (filter of active(); track filter.label) {
+          <button type="button" class="chip" (click)="store.setFilters(filter.clear)">
+            {{ filter.label }} <span aria-hidden="true">✕</span>
+          </button>
+        }
+        <select
+          #sort
+          class="input sort"
+          aria-label="Sort by"
+          i18n-aria-label
+          (change)="store.setFilters({ sort: $any(sort.value) })"
+        >
+          <option value="relevance" i18n>Best match</option>
+          <option value="popular" [selected]="store.filters().sort === 'popular'" i18n>
+            Best selling
+          </option>
+          <option value="priceAsc" [selected]="store.filters().sort === 'priceAsc'" i18n>
+            Price: low to high
+          </option>
+          <option value="priceDesc" [selected]="store.filters().sort === 'priceDesc'" i18n>
+            Price: high to low
+          </option>
+          <option value="leadTime" [selected]="store.filters().sort === 'leadTime'" i18n>
+            Fastest lead time
+          </option>
+          <option value="rating" [selected]="store.filters().sort === 'rating'" i18n>
+            Supplier rating
+          </option>
+        </select>
+      </div>
+      <div class="list">
+        <cdk-virtual-scroll-viewport
+          itemSize="420"
+          class="ion-content-scroll-host"
+          (scrolledIndexChange)="scrolled()"
+        >
+          <div
+            class="product-row"
+            *cdkVirtualFor="let row of rows(); trackBy: byRow"
+            [style.--columns]="columns()"
+          >
+            @for (p of row; track p.id) {
+              <app-product-card
+                [product]="p"
+                [showCart]="true"
+                [adding]="addingId() === p.id"
+                (addToCart)="addToCart($event)"
+                data-testid="product-row"
+                [attr.data-product-id]="p.id"
+              />
+            }
+          </div>
+        </cdk-virtual-scroll-viewport>
+        @if (state(); as current) {
+          <app-state-view
+            class="overlay"
+            [state]="current"
+            [message]="message()"
+            (retry)="store.reload()"
+          />
+        }
+      </div>
+    </section>
+  </div>
+</ion-content>

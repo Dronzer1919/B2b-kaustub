@@ -3,6 +3,10 @@
 
 export type { SignIn$Params as SignIn$Params } from './fn/session/sign-in';
 export { signIn as signIn } from './fn/session/sign-in';
+export type { Register$Params as Register$Params } from './fn/session/register';
+export { register as register } from './fn/session/register';
+export type { GetHome$Params as GetHome$Params } from './fn/home/get-home';
+export { getHome as getHome } from './fn/home/get-home';
 export type { ListProducts$Params as ListProducts$Params } from './fn/products/list-products';
 export { listProducts as listProducts } from './fn/products/list-products';
 export type { CreateProduct$Params as CreateProduct$Params } from './fn/products/create-product';
@@ -15,6 +19,8 @@ export type { ListSuppliers$Params as ListSuppliers$Params } from './fn/supplier
 export { listSuppliers as listSuppliers } from './fn/suppliers/list-suppliers';
 export type { GetSupplier$Params as GetSupplier$Params } from './fn/suppliers/get-supplier';
 export { getSupplier as getSupplier } from './fn/suppliers/get-supplier';
+export type { SetVerification$Params as SetVerification$Params } from './fn/suppliers/set-verification';
+export { setVerification as setVerification } from './fn/suppliers/set-verification';
 export type { ListRfqs$Params as ListRfqs$Params } from './fn/rfqs/list-rfqs';
 export { listRfqs as listRfqs } from './fn/rfqs/list-rfqs';
 export type { CreateRfq$Params as CreateRfq$Params } from './fn/rfqs/create-rfq';
@@ -27,3 +33,9 @@ export type { ListOrders$Params as ListOrders$Params } from './fn/orders/list-or
 export { listOrders as listOrders } from './fn/orders/list-orders';
 export type { CreateOrder$Params as CreateOrder$Params } from './fn/orders/create-order';
 export { createOrder as createOrder } from './fn/orders/create-order';
+export type { ActOnOrder$Params as ActOnOrder$Params } from './fn/orders/act-on-order';
+export { actOnOrder as actOnOrder } from './fn/orders/act-on-order';
+export type { ListConversations$Params as ListConversations$Params } from './fn/messages/list-conversations';
+export { listConversations as listConversations } from './fn/messages/list-conversations';
+export type { SendMessage$Params as SendMessage$Params } from './fn/messages/send-message';
+export { sendMessage as sendMessage } from './fn/messages/send-message';

@@ -1,0 +1,331 @@
+[
+  {
+    "id": "s-1",
+    "name": "Example Electronics Co",
+    "country": "India",
+    "category": "electronics",
+    "verified": true,
+    "rating": 4.8,
+    "reviews": 214,
+    "years": 9,
+    "responseHours": 3,
+    "onTimePercent": 97,
+    "about": "Sample manufacturer of business computing and point-of-sale hardware.",
+    "capabilities": [
+      "OEM",
+      "Custom branding",
+      "Bulk packaging"
+    ],
+    "certifications": [
+      "ISO 9001",
+      "CE"
+    ],
+    "shipsTo": [
+      "India",
+      "United Arab Emirates",
+      "Singapore",
+      "Germany",
+      "United Kingdom",
+      "United States"
+    ],
+    "city": "Bengaluru",
+    "employees": "11-50",
+    "factorySize": 1500,
+    "responseRate": 88,
+    "businessType": "Manufacturer",
+    "cover": "factory"
+  },
+  {
+    "id": "s-2",
+    "name": "Sample Foods Ltd",
+    "country": "Vietnam",
+    "category": "grocery",
+    "verified": true,
+    "rating": 4.7,
+    "reviews": 168,
+    "years": 7,
+    "responseHours": 5,
+    "onTimePercent": 95,
+    "about": "Sample processor of shelf-stable foods with lot-level traceability.",
+    "capabilities": [
+      "Private label",
+      "Lot traceability"
+    ],
+    "certifications": [
+      "HACCP",
+      "ISO 22000"
+    ],
+    "shipsTo": [
+      "India",
+      "Singapore",
+      "Germany",
+      "United States",
+      "United Arab Emirates"
+    ],
+    "city": "Ho Chi Minh City",
+    "employees": "51-200",
+    "factorySize": 2870,
+    "responseRate": 95,
+    "businessType": "Manufacturer",
+    "cover": "warehouse"
+  },
+  {
+    "id": "s-3",
+    "name": "Demo Trading",
+    "country": "Germany",
+    "category": "electronics",
+    "verified": false,
+    "rating": 4.4,
+    "reviews": 73,
+    "years": 4,
+    "responseHours": 12,
+    "onTimePercent": 91,
+    "about": "Sample distributor of accessories and peripherals.",
+    "capabilities": [
+      "Distribution",
+      "Mixed cartons"
+    ],
+    "certifications": [
+      "RoHS"
+    ],
+    "shipsTo": [
+      "Germany",
+      "United Kingdom",
+      "United States"
+    ],
+    "city": "Hamburg",
+    "employees": "201-500",
+    "factorySize": 4240,
+    "responseRate": 90,
+    "businessType": "Trading company",
+    "cover": "factory"
+  },
+  {
+    "id": "s-4",
+    "name": "Placeholder Harvest",
+    "country": "India",
+    "category": "grocery",
+    "verified": true,
+    "rating": 4.9,
+    "reviews": 301,
+    "years": 11,
+    "responseHours": 2,
+    "onTimePercent": 98,
+    "about": "Sample exporter of rice, spices and pulses.",
+    "capabilities": [
+      "Private label",
+      "Container loads"
+    ],
+    "certifications": [
+      "FSSAI",
+      "Organic"
+    ],
+    "shipsTo": [
+      "India",
+      "United Arab Emirates",
+      "Singapore",
+      "Germany",
+      "United Kingdom",
+      "United States"
+    ],
+    "city": "Amritsar",
+    "employees": "11-50",
+    "factorySize": 5610,
+    "responseRate": 97,
+    "businessType": "Manufacturer",
+    "cover": "warehouse"
+  },
+  {
+    "id": "s-5",
+    "name": "Testbed Devices",
+    "country": "Vietnam",
+    "category": "electronics",
+    "verified": true,
+    "rating": 4.6,
+    "reviews": 129,
+    "years": 6,
+    "responseHours": 6,
+    "onTimePercent": 93,
+    "about": "Sample assembler of audio and charging products.",
+    "capabilities": [
+      "ODM",
+      "Custom firmware"
+    ],
+    "certifications": [
+      "CE",
+      "FCC"
+    ],
+    "shipsTo": [
+      "India",
+      "Singapore",
+      "United States",
+      "United Arab Emirates"
+    ],
+    "city": "Hanoi",
+    "employees": "51-200",
+    "factorySize": 6980,
+    "responseRate": 92,
+    "businessType": "Manufacturer",
+    "cover": "factory"
+  },
+  {
+    "id": "s-6",
+    "name": "Mock Provisions",
+    "country": "Germany",
+    "category": "grocery",
+    "verified": false,
+    "rating": 4.3,
+    "reviews": 48,
+    "years": 3,
+    "responseHours": 18,
+    "onTimePercent": 89,
+    "about": "Sample wholesaler of packaged grocery goods.",
+    "capabilities": [
+      "Wholesale",
+      "Pallet supply"
+    ],
+    "certifications": [
+      "IFS Food"
+    ],
+    "shipsTo": [
+      "Germany",
+      "United Kingdom"
+    ],
+    "city": "Bremen",
+    "employees": "201-500",
+    "factorySize": 8350,
+    "responseRate": 99,
+    "businessType": "Trading company",
+    "cover": "warehouse"
+  },
+  {
+    "id": "s-7",
+    "name": "Fixture Networks",
+    "country": "India",
+    "category": "electronics",
+    "verified": true,
+    "rating": 4.5,
+    "reviews": 96,
+    "years": 5,
+    "responseHours": 4,
+    "onTimePercent": 94,
+    "about": "Sample supplier of networking and security hardware.",
+    "capabilities": [
+      "System integration",
+      "Installation support"
+    ],
+    "certifications": [
+      "ISO 9001",
+      "CE"
+    ],
+    "shipsTo": [
+      "India",
+      "United Arab Emirates",
+      "Singapore"
+    ],
+    "city": "Pune",
+    "employees": "11-50",
+    "factorySize": 9720,
+    "responseRate": 94,
+    "businessType": "Manufacturer",
+    "cover": "factory"
+  },
+  {
+    "id": "s-8",
+    "name": "Specimen Power Systems",
+    "country": "Germany",
+    "category": "electronics",
+    "verified": true,
+    "rating": 4.7,
+    "reviews": 152,
+    "years": 12,
+    "responseHours": 8,
+    "onTimePercent": 96,
+    "about": "Sample maker of backup power and storage products.",
+    "capabilities": [
+      "OEM",
+      "Project supply"
+    ],
+    "certifications": [
+      "CE",
+      "RoHS"
+    ],
+    "shipsTo": [
+      "India",
+      "United Arab Emirates",
+      "Singapore",
+      "Germany",
+      "United Kingdom",
+      "United States"
+    ],
+    "city": "Munich",
+    "employees": "51-200",
+    "factorySize": 2090,
+    "responseRate": 89,
+    "businessType": "Manufacturer",
+    "cover": "factory"
+  },
+  {
+    "id": "s-9",
+    "name": "Trial Valley Farms",
+    "country": "India",
+    "category": "grocery",
+    "verified": true,
+    "rating": 4.6,
+    "reviews": 187,
+    "years": 8,
+    "responseHours": 6,
+    "onTimePercent": 92,
+    "about": "Sample grower and packer of tea, sugar and dried goods.",
+    "capabilities": [
+      "Farm direct",
+      "Private label"
+    ],
+    "certifications": [
+      "FSSAI",
+      "HACCP"
+    ],
+    "shipsTo": [
+      "India",
+      "United Arab Emirates",
+      "United Kingdom",
+      "Singapore"
+    ],
+    "city": "Chennai",
+    "employees": "201-500",
+    "factorySize": 3460,
+    "responseRate": 96,
+    "businessType": "Trading company",
+    "cover": "market"
+  },
+  {
+    "id": "s-10",
+    "name": "Dummy Pantry Exports",
+    "country": "Vietnam",
+    "category": "grocery",
+    "verified": false,
+    "rating": 4.2,
+    "reviews": 35,
+    "years": 2,
+    "responseHours": 20,
+    "onTimePercent": 87,
+    "about": "Sample exporter of noodles, sauces and canned drinks.",
+    "capabilities": [
+      "Container loads"
+    ],
+    "certifications": [
+      "ISO 22000"
+    ],
+    "shipsTo": [
+      "Singapore",
+      "United States",
+      "Germany"
+    ],
+    "city": "Da Nang",
+    "employees": "11-50",
+    "factorySize": 4830,
+    "responseRate": 91,
+    "businessType": "Manufacturer",
+    "cover": "warehouse"
+  }
+]

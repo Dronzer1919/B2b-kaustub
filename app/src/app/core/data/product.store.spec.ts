@@ -10,8 +10,7 @@ describe('ProductStore', () => {
   afterAll(() => server.close());
   beforeEach(() => TestBed.configureTestingModule({ providers: testProviders }));
 
-  const ready = (store: ProductStore) =>
-    vi.waitFor(() => expect(store.status()).toBe('ready'));
+  const ready = (store: ProductStore) => vi.waitFor(() => expect(store.status()).toBe('ready'));
 
   it('loads a first page and then the next one', async () => {
     const store = TestBed.inject(ProductStore);

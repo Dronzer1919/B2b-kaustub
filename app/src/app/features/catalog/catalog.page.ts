@@ -13,12 +13,6 @@ import {
   IonHeader,
   IonRefresher,
   IonRefresherContent,
-  IonSearchbar,
-  IonSelect,
-  IonSelectOption,
-  IonTitle,
-  IonToggle,
-  IonToolbar,
   RefresherCustomEvent,
   ViewDidEnter,
   ViewWillEnter,
@@ -33,6 +27,7 @@ import {
 import { CartStore } from '../../core/data/cart.store';
 import { asAppError } from '../../core/http/app-error';
 import { DESTINATIONS, imageFor } from '../../shared/brand';
+import { SiteHeader } from '../../layout/site-header';
 import { NetworkService } from '../../core/platform/network.service';
 import { ProductCard, type CardProduct } from '../../shared/ui/product-card';
 import { Notifier } from '../../shared/ui/notifier.service';
@@ -48,214 +43,10 @@ import { StateView, ViewState } from '../../shared/ui/state-view';
     IonHeader,
     IonRefresher,
     IonRefresherContent,
-    IonSearchbar,
-    IonSelect,
-    IonSelectOption,
-    IonTitle,
-    IonToggle,
-    IonToolbar,
+    SiteHeader,
   ],
-  styles: `
-    cdk-virtual-scroll-viewport {
-      height: 100%;
-    }
-    .product-row {
-      display: grid;
-      grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-      gap: var(--app-space-4);
-      height: 420px;
-      padding: var(--app-space-2) var(--app-space-4);
-    }
-    .bar {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      padding: 6px var(--app-space-3);
-    }
-    .filters {
-      max-height: 45vh;
-      overflow: auto;
-      padding: var(--app-space-2) var(--app-space-3);
-    }
-    ion-toggle {
-      grid-column: 1 / -1;
-    }
-    .overlay {
-      position: absolute;
-      inset: 0;
-      overflow: auto;
-      background: var(--ion-background-color);
-    }
-  `,
-  template: `
-    <ion-header>
-      <ion-toolbar>
-        <ion-title i18n>Catalog</ion-title>
-        <span slot="end" class="muted ion-padding-end" role="status" i18n>
-          {{ store.total() }} offers
-        </span>
-      </ion-toolbar>
-      <ion-toolbar>
-        <ion-searchbar
-          debounce="200"
-          [value]="store.filters().q"
-          (ionInput)="search($event)"
-          aria-label="Search products"
-          i18n-aria-label
-        />
-      </ion-toolbar>
-      <ion-toolbar>
-        <div class="row bar">
-          @for (c of categories; track c.value) {
-            <button
-              type="button"
-              class="chip"
-              [attr.aria-pressed]="store.filters().category === c.value"
-              (click)="setCategory(c.value)"
-            >
-              {{ c.label }}
-            </button>
-          }
-          <button
-            type="button"
-            class="chip"
-            aria-controls="filters"
-            [attr.aria-expanded]="open()"
-            (click)="open.set(!open())"
-          >
-            <span i18n>Filters</span>
-            @if (active().length) {
-              ({{ active().length }})
-            }
-          </button>
-          @for (filter of active(); track filter.label) {
-            <button type="button" class="chip" (click)="store.setFilters(filter.clear)">
-              {{ filter.label }} <span aria-hidden="true">✕</span>
-              <span class="ion-hide" i18n>Remove</span>
-            </button>
-          }
-        </div>
-        @if (open()) {
-          <div class="filters fields" id="filters">
-            <ion-select
-              label="Sort by"
-              i18n-label
-              labelPlacement="stacked"
-              fill="outline"
-              interface="popover"
-              [value]="store.filters().sort"
-              (ionChange)="store.setFilters({ sort: $event.detail.value })"
-            >
-              <ion-select-option value="relevance" i18n>Relevance</ion-select-option>
-              <ion-select-option value="popular" i18n>Best selling</ion-select-option>
-              <ion-select-option value="priceAsc" i18n>Price: low to high</ion-select-option>
-              <ion-select-option value="priceDesc" i18n>Price: high to low</ion-select-option>
-              <ion-select-option value="leadTime" i18n>Fastest lead time</ion-select-option>
-              <ion-select-option value="rating" i18n>Supplier rating</ion-select-option>
-            </ion-select>
-            <ion-select
-              label="Max. MOQ"
-              i18n-label
-              labelPlacement="stacked"
-              fill="outline"
-              interface="popover"
-              [value]="store.filters().maxMoq"
-              (ionChange)="store.setFilters({ maxMoq: $event.detail.value })"
-            >
-              <ion-select-option [value]="null" i18n>Any</ion-select-option>
-              @for (moq of moqs; track moq) {
-                <ion-select-option [value]="moq">{{ moq }}</ion-select-option>
-              }
-            </ion-select>
-            <ion-select
-              label="Max. unit price (USD)"
-              i18n-label
-              labelPlacement="stacked"
-              fill="outline"
-              interface="popover"
-              [value]="store.filters().maxPrice"
-              (ionChange)="store.setFilters({ maxPrice: $event.detail.value })"
-            >
-              <ion-select-option [value]="null" i18n>Any</ion-select-option>
-              @for (price of prices; track price) {
-                <ion-select-option [value]="price">{{ price }}</ion-select-option>
-              }
-            </ion-select>
-            <ion-select
-              label="Supplier country"
-              i18n-label
-              labelPlacement="stacked"
-              fill="outline"
-              interface="popover"
-              [value]="store.filters().country"
-              (ionChange)="store.setFilters({ country: $event.detail.value })"
-            >
-              <ion-select-option [value]="null" i18n>Any</ion-select-option>
-              @for (country of countries; track country) {
-                <ion-select-option [value]="country">{{ country }}</ion-select-option>
-              }
-            </ion-select>
-            <ion-select
-              label="Ships to"
-              i18n-label
-              labelPlacement="stacked"
-              fill="outline"
-              interface="popover"
-              [value]="store.filters().shipsTo"
-              (ionChange)="store.setFilters({ shipsTo: $event.detail.value })"
-            >
-              <ion-select-option [value]="null" i18n>Any destination</ion-select-option>
-              @for (country of destinations; track country) {
-                <ion-select-option [value]="country">{{ country }}</ion-select-option>
-              }
-            </ion-select>
-            <ion-toggle
-              [checked]="store.filters().verified"
-              (ionChange)="store.setFilters({ verified: $event.detail.checked })"
-              i18n
-            >
-              Verified suppliers only
-            </ion-toggle>
-          </div>
-        }
-      </ion-toolbar>
-    </ion-header>
-
-    <ion-content [scrollY]="false">
-      <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
-        <ion-refresher-content />
-      </ion-refresher>
-      <cdk-virtual-scroll-viewport
-        itemSize="420"
-        class="ion-content-scroll-host"
-        (scrolledIndexChange)="scrolled()"
-      >
-        <div
-          class="product-row"
-          *cdkVirtualFor="let row of rows(); trackBy: byRow"
-          [style.--columns]="columns()"
-        >
-          @for (p of row; track p.id) {
-            <app-product-card
-              [product]="p"
-              [showCart]="true"
-              [adding]="addingId() === p.id"
-              (addToCart)="addToCart($event)"
-              data-testid="product-row"
-              [attr.data-product-id]="p.id"
-            />
-          }
-        </div>
-      </cdk-virtual-scroll-viewport>
-      @if (state(); as current) {
-        <app-state-view
-          class="overlay"
-          [state]="current"
-          [message]="message()"
-          (retry)="store.reload()"
-        />
-      }
-    </ion-content>
-  `,
+  styleUrl: './catalog.page.css',
+  templateUrl: './catalog.page.html',
 })
 export class CatalogPage implements ViewWillEnter, ViewDidEnter, ViewWillLeave {
   protected readonly store = inject(ProductStore);
@@ -271,6 +62,18 @@ export class CatalogPage implements ViewWillEnter, ViewDidEnter, ViewWillLeave {
   protected readonly columns = signal(1);
   protected readonly destinations = DESTINATIONS;
   protected readonly prices = [50, 250, 1000, 5000];
+  protected readonly subcategories = [
+    'Computers',
+    'Point of sale',
+    'Accessories',
+    'Networking & security',
+    'Power & storage',
+    'Rice & grains',
+    'Beverages',
+    'Oils & spices',
+    'Pantry',
+    'Snacks & sweeteners',
+  ];
   protected readonly categories: { value: Category | null; label: string }[] = [
     { value: null, label: $localize`All` },
     { value: 'electronics', label: $localize`Electronics` },
@@ -330,7 +133,7 @@ export class CatalogPage implements ViewWillEnter, ViewDidEnter, ViewWillLeave {
       const element = viewport.elementRef.nativeElement;
       const observer = new ResizeObserver(() => {
         const width = element.clientWidth;
-        const columns = width >= 980 ? 3 : width >= 620 ? 2 : 1;
+        const columns = width >= 980 ? 4 : width >= 740 ? 3 : 2;
         if (columns !== this.columns()) this.columns.set(columns);
         viewport.checkViewportSize();
       });
@@ -365,11 +168,6 @@ export class CatalogPage implements ViewWillEnter, ViewDidEnter, ViewWillLeave {
     } finally {
       this.addingId.set(null);
     }
-  }
-
-  protected search(event: Event): void {
-    const { detail } = event as CustomEvent<{ value?: string | null }>;
-    this.store.setFilters({ q: detail.value ?? '' });
   }
 
   protected setCategory(category: Category | null): void {

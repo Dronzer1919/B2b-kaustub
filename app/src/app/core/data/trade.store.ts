@@ -1,6 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, firstValueFrom, map } from 'rxjs';
+import { getHome } from '../api/fn/home/get-home';
+import { listConversations } from '../api/fn/messages/list-conversations';
+import { sendMessage } from '../api/fn/messages/send-message';
+import { actOnOrder } from '../api/fn/orders/act-on-order';
 import { createOrder } from '../api/fn/orders/create-order';
 import { listOrders } from '../api/fn/orders/list-orders';
 import { listProducts } from '../api/fn/products/list-products';
@@ -10,15 +14,35 @@ import { listRfqs } from '../api/fn/rfqs/list-rfqs';
 import { sendQuote } from '../api/fn/rfqs/send-quote';
 import { getSupplier } from '../api/fn/suppliers/get-supplier';
 import { listSuppliers } from '../api/fn/suppliers/list-suppliers';
-import { Order, OrderInput, ProductPage, QuoteInput, Rfq, RfqInput, Supplier } from '../api/models';
+import { setVerification } from '../api/fn/suppliers/set-verification';
+import {
+  Address,
+  Conversation,
+  Home,
+  MessageInput,
+  Order,
+  OrderActionInput,
+  OrderInput,
+  ProductPage,
+  Quote,
+  QuoteInput,
+  Rfq,
+  RfqInput,
+  Supplier,
+} from '../api/models';
 import { StrictHttpResponse } from '../api/strict-http-response';
 
-export type { Order, Rfq, RfqInput, Supplier };
+export type { Address, Conversation, Home, Order, OrderInput, Quote, Rfq, RfqInput, Supplier };
+export type OrderAction = OrderActionInput['action'];
 
-/** Suppliers, quote requests and orders. */
+/** Home floors, suppliers, quote requests, orders and messages. */
 @Injectable({ providedIn: 'root' })
 export class TradeStore {
   private readonly http = inject(HttpClient);
+
+  home(): Promise<Home> {
+    return body(getHome(this.http, ''));
+  }
 
   suppliers(): Promise<Supplier[]> {
     return body(listSuppliers(this.http, ''));
@@ -28,16 +52,16 @@ export class TradeStore {
     return body(getSupplier(this.http, '', { id }));
   }
 
-  offers(supplierId: string): Promise<ProductPage> {
-    return body(listProducts(this.http, '', { supplierId, limit: 12 }));
+  setVerification(id: string, verified: boolean): Promise<Supplier> {
+    return body(setVerification(this.http, '', { id, body: { verified } }));
   }
 
-  featured(): Promise<ProductPage> {
-    return body(listProducts(this.http, '', { verified: true, limit: 8 }));
+  offers(supplierId: string, limit = 12): Promise<ProductPage> {
+    return body(listProducts(this.http, '', { supplierId, limit }));
   }
 
-  bestSellers(): Promise<ProductPage> {
-    return body(listProducts(this.http, '', { sort: 'popular', limit: 200 }));
+  products(subcategory: string | undefined, limit: number, cursor?: string): Promise<ProductPage> {
+    return body(listProducts(this.http, '', { subcategory, limit, cursor }));
   }
 
   rfqs(): Promise<Rfq[]> {
@@ -52,16 +76,28 @@ export class TradeStore {
     return body(sendQuote(this.http, '', { id, body: input }));
   }
 
-  acceptQuote(id: string): Promise<Order> {
-    return body(acceptQuote(this.http, '', { id }));
+  acceptQuote(id: string, quoteId: string): Promise<Order> {
+    return body(acceptQuote(this.http, '', { id, body: { quoteId } }));
   }
 
   orders(): Promise<Order[]> {
     return body(listOrders(this.http, ''));
   }
 
-  placeOrder(input: OrderInput): Promise<Order> {
+  placeOrder(input: OrderInput): Promise<Order[]> {
     return body(createOrder(this.http, '', { body: input }));
+  }
+
+  act(id: string, input: OrderActionInput): Promise<Order> {
+    return body(actOnOrder(this.http, '', { id, body: input }));
+  }
+
+  conversations(): Promise<Conversation[]> {
+    return body(listConversations(this.http, ''));
+  }
+
+  send(input: MessageInput): Promise<Conversation> {
+    return body(sendMessage(this.http, '', { body: input }));
   }
 }
 

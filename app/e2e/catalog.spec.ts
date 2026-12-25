@@ -11,7 +11,7 @@ test('search, open a product and go back', async ({ page }) => {
   await page.getByTestId('product-row').getByRole('link').first().click();
   await expect(page).toHaveURL(/catalog\/p-4999$/);
   // Scope to the page: Ionic keeps the previous page in the DOM.
-  await expect(page.locator('app-detail').getByText('5,009')).toBeVisible();
+  await expect(page.locator('app-detail').getByText('5,009').first()).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/catalog$/);
 });
@@ -19,7 +19,7 @@ test('search, open a product and go back', async ({ page }) => {
 test('going back keeps the list position', async ({ page }) => {
   const list = page.locator('cdk-virtual-scroll-viewport');
   const width = await list.evaluate((el) => el.clientWidth);
-  const columns = width >= 980 ? 3 : width >= 620 ? 2 : 1;
+  const columns = width >= 980 ? 4 : width >= 740 ? 3 : 2;
   const targetRow = Math.floor(44 / columns);
   await list.evaluate((el, row) => el.scrollTo(0, row * 420), targetRow);
   const row = page.locator('[data-testid="product-row"][data-product-id="p-45"]');

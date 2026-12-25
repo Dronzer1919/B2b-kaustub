@@ -1,0 +1,27 @@
+[
+  {
+    "id": "u-supplier",
+    "name": "Demo Supplier",
+    "email": "supplier@example.com",
+    "password": "password123",
+    "role": "supplier",
+    "company": "Example Electronics Co",
+    "supplierId": "s-1"
+  },
+  {
+    "id": "u-buyer",
+    "name": "Demo Buyer",
+    "email": "buyer@example.com",
+    "password": "password123",
+    "role": "buyer",
+    "company": "Demo Retail Group"
+  },
+  {
+    "id": "u-admin",
+    "name": "Demo Admin",
+    "email": "admin@example.com",
+    "password": "password123",
+    "role": "admin",
+    "company": "Platform operations"
+  }
+]

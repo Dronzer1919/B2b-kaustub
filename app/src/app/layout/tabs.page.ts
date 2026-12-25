@@ -32,8 +32,8 @@ export class TabsPage {
   protected readonly cart = inject(CartStore);
   protected readonly tabs = [
     { id: 'home', icon: 'home-outline', label: $localize`Home` },
-    { id: 'catalog', icon: 'grid-outline', label: $localize`Catalog` },
-    { id: 'suppliers', icon: 'business-outline', label: $localize`Suppliers` },
+    { id: 'catalog', icon: 'grid-outline', label: $localize`Products` },
+    { id: 'messages', icon: 'chatbubbles-outline', label: $localize`Messages` },
     { id: 'cart', icon: 'cart-outline', label: $localize`Cart` },
     { id: 'account', icon: 'person-outline', label: $localize`Account` },
   ];

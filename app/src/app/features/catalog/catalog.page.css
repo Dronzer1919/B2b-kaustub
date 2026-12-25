@@ -1,0 +1,89 @@
+.layout {
+  display: flex;
+  height: 100%;
+  max-width: var(--app-wide-width);
+  margin: 0 auto;
+}
+aside {
+  display: none;
+  overflow: auto;
+  flex: none;
+  align-content: start;
+  gap: var(--app-space-3);
+  width: 230px;
+  padding: var(--app-space-4);
+  background: var(--app-surface);
+}
+aside.open {
+  display: grid;
+  width: 100%;
+}
+aside.open + .results {
+  display: none;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+.results {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: var(--app-space-3) var(--app-space-4) 6px;
+}
+h1 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.bar > span {
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.sort {
+  flex: none;
+  width: auto;
+  margin-left: auto;
+}
+.list {
+  position: relative;
+  flex: 1;
+}
+cdk-virtual-scroll-viewport {
+  height: 100%;
+}
+.product-row {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: var(--app-space-3);
+  height: 420px;
+  padding: var(--app-space-2) var(--app-space-4);
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  background: var(--ion-background-color);
+}
+@media (min-width: 992px) {
+  aside,
+  aside.open {
+    display: grid;
+    width: 230px;
+  }
+  aside.open + .results {
+    display: flex;
+  }
+  .toggle {
+    display: none;
+  }
+}

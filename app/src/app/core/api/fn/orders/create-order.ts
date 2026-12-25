@@ -14,7 +14,7 @@ export interface CreateOrder$Params {
       body: OrderInput
 }
 
-export function createOrder(http: HttpClient, rootUrl: string, params: CreateOrder$Params, context?: HttpContext): Observable<StrictHttpResponse<Order>> {
+export function createOrder(http: HttpClient, rootUrl: string, params: CreateOrder$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<Order>>> {
   const rb = new RequestBuilder(rootUrl, createOrder.PATH, 'post');
   if (params) {
     rb.body(params.body, 'application/json');
@@ -25,7 +25,7 @@ export function createOrder(http: HttpClient, rootUrl: string, params: CreateOrd
   ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return r as StrictHttpResponse<Order>;
+      return r as StrictHttpResponse<Array<Order>>;
     })
   );
 }

@@ -10,7 +10,8 @@ export const DESTINATIONS = [
   'United States',
 ];
 
-export function imageFor(item: { photo?: string | null; art?: string; category?: string }): string {
-  if (item.photo) return item.photo;
-  return item.art ? `art/${item.art}.svg` : `${item.category}.svg`;
+export const photo = (key: string) => (key.startsWith('data:') ? key : `img/${key}.jpg`);
+
+export function imageFor(item: { photo?: string | null; art?: string }): string {
+  return photo(item.photo || item.art || 'warehouse');
 }

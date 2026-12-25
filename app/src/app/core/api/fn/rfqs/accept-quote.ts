@@ -7,16 +7,19 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
+import { AcceptInput } from '../../models/accept-input';
 import { Order } from '../../models/order';
 
 export interface AcceptQuote$Params {
   id: string;
+      body: AcceptInput
 }
 
 export function acceptQuote(http: HttpClient, rootUrl: string, params: AcceptQuote$Params, context?: HttpContext): Observable<StrictHttpResponse<Order>> {
   const rb = new RequestBuilder(rootUrl, acceptQuote.PATH, 'post');
   if (params) {
     rb.path('id', params.id, {});
+    rb.body(params.body, 'application/json');
   }
 
   return http.request(

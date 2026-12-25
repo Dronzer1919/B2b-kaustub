@@ -1,8 +1,9 @@
 import { HttpBackend, HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { catchError, firstValueFrom, map, throwError } from 'rxjs';
+import { Observable, catchError, firstValueFrom, map, throwError } from 'rxjs';
 import { signIn } from '../api/fn/session/sign-in';
-import { Credentials, Session } from '../api/models';
+import { register } from '../api/fn/session/register';
+import { Credentials, Registration, Session } from '../api/models';
 import { toAppError } from '../http/app-error';
 
 const KEY = 'session';
@@ -19,9 +20,17 @@ export class SessionStore {
   readonly user = computed(() => this.session()?.user ?? null);
   readonly token = computed(() => this.session()?.token ?? null);
 
-  async signIn(body: Credentials): Promise<void> {
+  signIn(body: Credentials): Promise<void> {
+    return this.start(signIn(this.http, '', { body }));
+  }
+
+  register(body: Registration): Promise<void> {
+    return this.start(register(this.http, '', { body }));
+  }
+
+  private async start(request: Observable<{ body: Session }>): Promise<void> {
     const session = await firstValueFrom(
-      signIn(this.http, '', { body }).pipe(
+      request.pipe(
         map((response) => response.body),
         catchError((error) => throwError(() => toAppError(error))),
       ),
