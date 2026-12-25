@@ -41,7 +41,19 @@ import { asAppError } from '../../core/http/app-error';
       </ion-toolbar>
     </ion-header>
     <ion-content>
-      <form class="app-column ion-padding" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <form
+        class="app-column ion-padding card ion-margin-top"
+        [formGroup]="form"
+        (ngSubmit)="submit()"
+        novalidate
+      >
+        <h1 i18n>Welcome back</h1>
+        <div class="row">
+          <button type="button" class="chip" (click)="demo('buyer')" i18n>Fill demo buyer</button>
+          <button type="button" class="chip" (click)="demo('supplier')" i18n>
+            Fill demo supplier
+          </button>
+        </div>
         <ion-list>
           <ion-item>
             <ion-input
@@ -71,7 +83,9 @@ import { asAppError } from '../../core/http/app-error';
           </ion-item>
         </ion-list>
         @if (failure()) {
-          <ion-text color="danger"><p role="alert">{{ failure() }}</p></ion-text>
+          <ion-text color="danger"
+            ><p role="alert">{{ failure() }}</p></ion-text
+          >
         }
         <ion-button type="submit" expand="block" [disabled]="busy()">
           @if (busy()) {
@@ -104,6 +118,11 @@ export class SignInPage {
   readonly errors = signal({ email: '', password: '' });
   readonly failure = signal('');
   protected readonly busy = signal(false);
+
+  /** The accounts of the local mock, listed in the README. */
+  protected demo(role: 'buyer' | 'supplier'): void {
+    this.form.setValue({ email: `${role}@example.com`, password: 'password123' });
+  }
 
   async submit(): Promise<void> {
     const { email, password } = this.form.controls;

@@ -11,6 +11,7 @@ import {
   IonInput,
   IonItem,
   IonList,
+  IonProgressBar,
   IonRouterLink,
   IonSelect,
   IonSelectOption,
@@ -49,6 +50,7 @@ const STEPS: Field[][] = [
     IonInput,
     IonItem,
     IonList,
+    IonProgressBar,
     IonRouterLink,
     IonSelect,
     IonSelectOption,
@@ -229,7 +231,7 @@ const messages: Record<Field, string> = {
   leadTimeDays: $localize`Enter 0 or more days.`,
 };
 
-function text(validators: ((typeof Validators)['required'])[]) {
+function text(validators: (typeof Validators)['required'][]) {
   return new FormControl('', { nonNullable: true, validators });
 }
 

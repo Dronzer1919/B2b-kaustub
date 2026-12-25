@@ -68,6 +68,9 @@
               },
               {
                 "input": "src/theme/variables.css"
+              },
+              {
+                "input": "src/theme/app.css"
               }
             ],
             "polyfills": [

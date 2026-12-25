@@ -17,10 +17,27 @@ export interface ProductFilters {
   category: Category | null;
   country: string | null;
   maxMoq: number | null;
+  maxPrice: number | null;
+  shipsTo: string | null;
+  subcategory: string | null;
+  verified: boolean;
+  sort: Sort;
 }
 
+export type Sort = 'relevance' | 'priceAsc' | 'priceDesc' | 'leadTime' | 'rating' | 'popular';
+
 const PAGE_SIZE = 100;
-const NO_FILTERS: ProductFilters = { q: '', category: null, country: null, maxMoq: null };
+export const NO_FILTERS: ProductFilters = {
+  q: '',
+  category: null,
+  country: null,
+  maxMoq: null,
+  maxPrice: null,
+  shipsTo: null,
+  subcategory: null,
+  verified: false,
+  sort: 'relevance',
+};
 
 @Injectable({ providedIn: 'root' })
 export class ProductStore {
@@ -106,12 +123,18 @@ export class ProductStore {
   }
 
   private fetch(cursor: string | null): Observable<ProductPage> {
-    const { q, category, country, maxMoq } = this.filters();
+    const { q, category, country, maxMoq, maxPrice, shipsTo, subcategory, verified, sort } =
+      this.filters();
     return listProducts(this.http, '', {
       q: q || undefined,
       category: category ?? undefined,
       country: country ?? undefined,
       maxMoq: maxMoq ?? undefined,
+      maxPrice: maxPrice ?? undefined,
+      shipsTo: shipsTo ?? undefined,
+      subcategory: subcategory ?? undefined,
+      verified: verified || undefined,
+      sort: sort === 'relevance' ? undefined : sort,
       cursor: cursor ?? undefined,
       limit: PAGE_SIZE,
     }).pipe(map((response) => response.body));

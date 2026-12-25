@@ -1,44 +1,59 @@
 /* Colours, spacing and widths are defined only here. */
 :root {
-  --ion-color-primary: #0b5fad;
-  --ion-color-primary-rgb: 11, 95, 173;
+  --ion-color-primary: #17685e;
+  --ion-color-primary-rgb: 23, 104, 94;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #0a5498;
-  --ion-color-primary-tint: #236fb5;
+  --ion-color-primary-shade: #145c53;
+  --ion-color-primary-tint: #2e766d;
+
+  --ion-background-color: #f5f7f5;
+  --ion-background-color-rgb: 245, 247, 245;
+  --ion-toolbar-background: #ffffff;
+  --ion-item-background: #ffffff;
+  --ion-card-background: #ffffff;
+
+  --app-surface: #ffffff;
+  --app-border: #e1e7e3;
+  --app-muted: #53625c;
+  --app-success: #176747;
+  --app-success-soft: #e2f3e9;
+  --app-accent-soft: #e7f2ef;
+  --app-star: #986a0b;
+  --app-hero: linear-gradient(130deg, #183344 0%, #17685e 58%, #477c5c 100%);
+  --app-shadow: 0 1px 2px rgba(24, 51, 68, 0.06), 0 8px 24px rgba(24, 51, 68, 0.07);
+  --app-shadow-lift: 0 14px 34px rgba(23, 104, 94, 0.18);
+  --app-radius: 18px;
 
   --app-space-2: 8px;
   --app-space-3: 12px;
   --app-space-4: 16px;
+  --app-space-5: 24px;
   --app-reading-width: 720px;
+  --app-wide-width: 1120px;
 }
 
 .ion-palette-dark {
-  --ion-color-primary: #7ab8f5;
-  --ion-color-primary-rgb: 122, 184, 245;
-  --ion-color-primary-contrast: #000000;
-  --ion-color-primary-contrast-rgb: 0, 0, 0;
-  --ion-color-primary-shade: #6ba2d8;
-  --ion-color-primary-tint: #87bff6;
-}
+  --ion-color-primary: #7dd3b4;
+  --ion-color-primary-rgb: 125, 211, 180;
+  --ion-color-primary-contrast: #10251f;
+  --ion-color-primary-contrast-rgb: 16, 37, 31;
+  --ion-color-primary-shade: #6eb99e;
+  --ion-color-primary-tint: #89d7bb;
 
-.app-column {
-  max-width: var(--app-reading-width);
-  margin: 0 auto;
-}
+  --ion-background-color: #101816;
+  --ion-background-color-rgb: 16, 24, 22;
+  --ion-toolbar-background: #17211e;
+  --ion-item-background: #17211e;
+  --ion-card-background: #17211e;
 
-ion-button,
-ion-item {
-  --min-height: 48px;
-}
-
-ion-button {
-  min-height: 48px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
+  --app-surface: #17211e;
+  --app-border: #2c3a34;
+  --app-muted: #b5c3bd;
+  --app-success: #7ee2b3;
+  --app-success-soft: #16392d;
+  --app-accent-soft: #223b33;
+  --app-star: #fbbf24;
+  --app-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --app-shadow-lift: 0 14px 34px rgba(0, 0, 0, 0.55);
 }

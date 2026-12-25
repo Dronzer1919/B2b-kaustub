@@ -13,3 +13,6 @@ Options:
 2. Switch to `@ionic/angular/lazy`, which loads components on demand. This goes against the
    specification's import rule, and its effect on size here is not measured.
 3. Replace some Ionic form controls with native elements. This goes against "Ionic first".
+
+After the redesign and the supplier, cart, quote and order screens: 1.29 MB raw, 239 kB
+transferred. The budget is unchanged and still fails.

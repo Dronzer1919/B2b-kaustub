@@ -5,4 +5,4 @@ export interface MockRequest {
   body?: unknown;
 }
 
-export function createMockApi(): (request: MockRequest) => { status: number; body: unknown };
+export function createMockApi(options?: { demo?: boolean }): (request: MockRequest) => { status: number; body: unknown };

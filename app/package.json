@@ -13,7 +13,7 @@
     "serve:prod": "node tools/mock/server.mjs",
     "e2e": "playwright test",
     "api:generate": "ng-openapi-gen --input contract/openapi.yaml --output src/app/core/api",
-    "mock": "node tools/mock/server.mjs",
+    "mock": "node tools/mock/server.mjs --demo",
     "lh:mobile": "lhci autorun --config=lighthouserc.mobile.json",
     "lh:desktop": "lhci autorun --config=lighthouserc.desktop.json"
   },

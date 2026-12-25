@@ -16,6 +16,17 @@ export const routes: Routes = [
         loadComponent: () => import('./features/catalog/catalog.page').then((m) => m.CatalogPage),
       },
       {
+        path: 'suppliers',
+        title: $localize`Suppliers`,
+        loadComponent: () =>
+          import('./features/suppliers/suppliers.page').then((m) => m.SuppliersPage),
+      },
+      {
+        path: 'cart',
+        title: $localize`Cart`,
+        loadComponent: () => import('./features/cart/cart.page').then((m) => m.CartPage),
+      },
+      {
         path: 'account',
         title: $localize`Account`,
         loadComponent: () => import('./features/account/account.page').then((m) => m.AccountPage),
@@ -28,6 +39,21 @@ export const routes: Routes = [
     path: 'catalog/:id',
     title: $localize`Product`,
     loadComponent: () => import('./features/catalog/detail.page').then((m) => m.DetailPage),
+  },
+  {
+    path: 'suppliers/:id',
+    title: $localize`Supplier`,
+    loadComponent: () => import('./features/suppliers/supplier.page').then((m) => m.SupplierPage),
+  },
+  {
+    path: 'requests',
+    title: $localize`Quote requests`,
+    loadComponent: () => import('./features/trade/requests.page').then((m) => m.RequestsPage),
+  },
+  {
+    path: 'orders',
+    title: $localize`Orders`,
+    loadComponent: () => import('./features/trade/orders.page').then((m) => m.OrdersPage),
   },
   {
     path: 'sign-in',

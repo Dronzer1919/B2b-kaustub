@@ -15,6 +15,12 @@ export interface ListProducts$Params {
   category?: Category;
   country?: string;
   maxMoq?: number;
+  maxPrice?: number;
+  shipsTo?: string;
+  verified?: boolean;
+  supplierId?: string;
+  subcategory?: string;
+  sort?: 'relevance' | 'priceAsc' | 'priceDesc' | 'leadTime' | 'rating' | 'popular';
   cursor?: string;
   limit?: number;
 }
@@ -26,6 +32,12 @@ export function listProducts(http: HttpClient, rootUrl: string, params?: ListPro
     rb.query('category', params.category, {});
     rb.query('country', params.country, {});
     rb.query('maxMoq', params.maxMoq, {});
+    rb.query('maxPrice', params.maxPrice, {});
+    rb.query('shipsTo', params.shipsTo, {});
+    rb.query('verified', params.verified, {});
+    rb.query('supplierId', params.supplierId, {});
+    rb.query('subcategory', params.subcategory, {});
+    rb.query('sort', params.sort, {});
     rb.query('cursor', params.cursor, {});
     rb.query('limit', params.limit, {});
   }

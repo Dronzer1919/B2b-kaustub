@@ -7,11 +7,12 @@ export function mockServer() {
   const api = createMockApi();
   return setupServer(
     http.all('*/api/*', async ({ request }) => {
+      const text = await request.text();
       const result = api({
         method: request.method,
         url: request.url,
         authorization: request.headers.get('authorization'),
-        body: request.method === 'GET' ? null : await request.json(),
+        body: text ? JSON.parse(text) : null,
       });
       return HttpResponse.json(result.body as JsonBodyType, { status: result.status });
     }),

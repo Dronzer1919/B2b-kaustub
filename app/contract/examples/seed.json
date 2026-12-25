@@ -2,16 +2,1511 @@
   "count": 10000,
   "currency": "USD",
   "users": [
-    { "id": "u-supplier", "name": "Demo Supplier", "email": "supplier@example.com", "password": "password123", "role": "supplier" },
-    { "id": "u-buyer", "name": "Demo Buyer", "email": "buyer@example.com", "password": "password123", "role": "buyer" }
+    {
+      "id": "u-supplier",
+      "name": "Demo Supplier",
+      "email": "supplier@example.com",
+      "password": "password123",
+      "role": "supplier"
+    },
+    {
+      "id": "u-buyer",
+      "name": "Demo Buyer",
+      "email": "buyer@example.com",
+      "password": "password123",
+      "role": "buyer"
+    }
   ],
   "suppliers": [
-    { "name": "Example Electronics Co", "country": "India" },
-    { "name": "Sample Foods Ltd", "country": "Vietnam" },
-    { "name": "Demo Trading", "country": "Germany" }
+    {
+      "id": "s-1",
+      "name": "Example Electronics Co",
+      "country": "India",
+      "category": "electronics",
+      "verified": true,
+      "rating": 4.8,
+      "reviews": 214,
+      "years": 9,
+      "responseHours": 3,
+      "onTimePercent": 97,
+      "about": "Sample manufacturer of business computing and point-of-sale hardware.",
+      "capabilities": [
+        "OEM",
+        "Custom branding",
+        "Bulk packaging"
+      ],
+      "certifications": [
+        "ISO 9001",
+        "CE"
+      ],
+      "shipsTo": [
+        "India",
+        "United Arab Emirates",
+        "Singapore",
+        "Germany",
+        "United Kingdom",
+        "United States"
+      ]
+    },
+    {
+      "id": "s-2",
+      "name": "Sample Foods Ltd",
+      "country": "Vietnam",
+      "category": "grocery",
+      "verified": true,
+      "rating": 4.7,
+      "reviews": 168,
+      "years": 7,
+      "responseHours": 5,
+      "onTimePercent": 95,
+      "about": "Sample processor of shelf-stable foods with lot-level traceability.",
+      "capabilities": [
+        "Private label",
+        "Lot traceability"
+      ],
+      "certifications": [
+        "HACCP",
+        "ISO 22000"
+      ],
+      "shipsTo": [
+        "India",
+        "Singapore",
+        "Germany",
+        "United States",
+        "United Arab Emirates"
+      ]
+    },
+    {
+      "id": "s-3",
+      "name": "Demo Trading",
+      "country": "Germany",
+      "category": "electronics",
+      "verified": false,
+      "rating": 4.4,
+      "reviews": 73,
+      "years": 4,
+      "responseHours": 12,
+      "onTimePercent": 91,
+      "about": "Sample distributor of accessories and peripherals.",
+      "capabilities": [
+        "Distribution",
+        "Mixed cartons"
+      ],
+      "certifications": [
+        "RoHS"
+      ],
+      "shipsTo": [
+        "Germany",
+        "United Kingdom",
+        "United States"
+      ]
+    },
+    {
+      "id": "s-4",
+      "name": "Placeholder Harvest",
+      "country": "India",
+      "category": "grocery",
+      "verified": true,
+      "rating": 4.9,
+      "reviews": 301,
+      "years": 11,
+      "responseHours": 2,
+      "onTimePercent": 98,
+      "about": "Sample exporter of rice, spices and pulses.",
+      "capabilities": [
+        "Private label",
+        "Container loads"
+      ],
+      "certifications": [
+        "FSSAI",
+        "Organic"
+      ],
+      "shipsTo": [
+        "India",
+        "United Arab Emirates",
+        "Singapore",
+        "Germany",
+        "United Kingdom",
+        "United States"
+      ]
+    },
+    {
+      "id": "s-5",
+      "name": "Testbed Devices",
+      "country": "Vietnam",
+      "category": "electronics",
+      "verified": true,
+      "rating": 4.6,
+      "reviews": 129,
+      "years": 6,
+      "responseHours": 6,
+      "onTimePercent": 93,
+      "about": "Sample assembler of audio and charging products.",
+      "capabilities": [
+        "ODM",
+        "Custom firmware"
+      ],
+      "certifications": [
+        "CE",
+        "FCC"
+      ],
+      "shipsTo": [
+        "India",
+        "Singapore",
+        "United States",
+        "United Arab Emirates"
+      ]
+    },
+    {
+      "id": "s-6",
+      "name": "Mock Provisions",
+      "country": "Germany",
+      "category": "grocery",
+      "verified": false,
+      "rating": 4.3,
+      "reviews": 48,
+      "years": 3,
+      "responseHours": 18,
+      "onTimePercent": 89,
+      "about": "Sample wholesaler of packaged grocery goods.",
+      "capabilities": [
+        "Wholesale",
+        "Pallet supply"
+      ],
+      "certifications": [
+        "IFS Food"
+      ],
+      "shipsTo": [
+        "Germany",
+        "United Kingdom"
+      ]
+    },
+    {
+      "id": "s-7",
+      "name": "Fixture Networks",
+      "country": "India",
+      "category": "electronics",
+      "verified": true,
+      "rating": 4.5,
+      "reviews": 96,
+      "years": 5,
+      "responseHours": 4,
+      "onTimePercent": 94,
+      "about": "Sample supplier of networking and security hardware.",
+      "capabilities": [
+        "System integration",
+        "Installation support"
+      ],
+      "certifications": [
+        "ISO 9001",
+        "CE"
+      ],
+      "shipsTo": [
+        "India",
+        "United Arab Emirates",
+        "Singapore"
+      ]
+    },
+    {
+      "id": "s-8",
+      "name": "Specimen Power Systems",
+      "country": "Germany",
+      "category": "electronics",
+      "verified": true,
+      "rating": 4.7,
+      "reviews": 152,
+      "years": 12,
+      "responseHours": 8,
+      "onTimePercent": 96,
+      "about": "Sample maker of backup power and storage products.",
+      "capabilities": [
+        "OEM",
+        "Project supply"
+      ],
+      "certifications": [
+        "CE",
+        "RoHS"
+      ],
+      "shipsTo": [
+        "India",
+        "United Arab Emirates",
+        "Singapore",
+        "Germany",
+        "United Kingdom",
+        "United States"
+      ]
+    },
+    {
+      "id": "s-9",
+      "name": "Trial Valley Farms",
+      "country": "India",
+      "category": "grocery",
+      "verified": true,
+      "rating": 4.6,
+      "reviews": 187,
+      "years": 8,
+      "responseHours": 6,
+      "onTimePercent": 92,
+      "about": "Sample grower and packer of tea, sugar and dried goods.",
+      "capabilities": [
+        "Farm direct",
+        "Private label"
+      ],
+      "certifications": [
+        "FSSAI",
+        "HACCP"
+      ],
+      "shipsTo": [
+        "India",
+        "United Arab Emirates",
+        "United Kingdom",
+        "Singapore"
+      ]
+    },
+    {
+      "id": "s-10",
+      "name": "Dummy Pantry Exports",
+      "country": "Vietnam",
+      "category": "grocery",
+      "verified": false,
+      "rating": 4.2,
+      "reviews": 35,
+      "years": 2,
+      "responseHours": 20,
+      "onTimePercent": 87,
+      "about": "Sample exporter of noodles, sauces and canned drinks.",
+      "capabilities": [
+        "Container loads"
+      ],
+      "certifications": [
+        "ISO 22000"
+      ],
+      "shipsTo": [
+        "Singapore",
+        "United States",
+        "Germany"
+      ]
+    }
   ],
   "templates": [
-    { "category": "electronics", "unit": "piece", "description": "Sample electronics item for development." },
-    { "category": "grocery", "unit": "case", "description": "Sample shelf-stable grocery item for development." }
+    {
+      "category": "electronics",
+      "items": [
+        {
+          "headline": "14-inch Business Laptop",
+          "art": "laptop",
+          "unit": "piece",
+          "description": "A sample business laptop for office fleets.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Memory",
+              "value": "16 GB"
+            },
+            {
+              "label": "Storage",
+              "value": "512 GB SSD"
+            },
+            {
+              "label": "Warranty",
+              "value": "12 months"
+            }
+          ],
+          "subcategory": "Computers",
+          "demoPrice": 520,
+          "demoMoq": 5
+        },
+        {
+          "headline": "Wireless Barcode Scanner",
+          "art": "scanner",
+          "unit": "piece",
+          "description": "A sample 2D scanner for retail and warehouse use.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Demo"
+            },
+            {
+              "label": "Connectivity",
+              "value": "2.4 GHz, Bluetooth"
+            },
+            {
+              "label": "Battery",
+              "value": "2200 mAh Li-ion"
+            },
+            {
+              "label": "Warranty",
+              "value": "12 months"
+            }
+          ],
+          "subcategory": "Point of sale",
+          "demoPrice": 42,
+          "demoMoq": 20
+        },
+        {
+          "headline": "27-inch IPS Monitor",
+          "art": "monitor",
+          "unit": "piece",
+          "description": "A sample monitor with a height-adjustable stand.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Resolution",
+              "value": "2560 x 1440"
+            },
+            {
+              "label": "Input",
+              "value": "100-240 V"
+            },
+            {
+              "label": "Warranty",
+              "value": "24 months"
+            }
+          ],
+          "subcategory": "Computers",
+          "demoPrice": 138,
+          "demoMoq": 10
+        },
+        {
+          "headline": "Thermal Receipt Printer",
+          "art": "printer",
+          "unit": "piece",
+          "description": "A sample 80 mm point-of-sale printer.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Demo"
+            },
+            {
+              "label": "Interface",
+              "value": "USB, Ethernet"
+            },
+            {
+              "label": "Speed",
+              "value": "250 mm/s"
+            },
+            {
+              "label": "Warranty",
+              "value": "12 months"
+            }
+          ],
+          "subcategory": "Point of sale",
+          "demoPrice": 68,
+          "demoMoq": 10
+        },
+        {
+          "headline": "Noise-Reducing Headset",
+          "art": "headset",
+          "unit": "piece",
+          "description": "A sample headset for support desks.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Testbed"
+            },
+            {
+              "label": "Connector",
+              "value": "USB-C"
+            },
+            {
+              "label": "Microphone",
+              "value": "Boom, noise-reducing"
+            },
+            {
+              "label": "Warranty",
+              "value": "12 months"
+            }
+          ],
+          "subcategory": "Accessories",
+          "demoPrice": 18,
+          "demoMoq": 50
+        },
+        {
+          "headline": "65 W USB-C Charger",
+          "art": "charger",
+          "unit": "carton",
+          "description": "A sample fast charger sold by the carton.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Testbed"
+            },
+            {
+              "label": "Output",
+              "value": "65 W"
+            },
+            {
+              "label": "Plug",
+              "value": "Region specific"
+            },
+            {
+              "label": "Pack",
+              "value": "20 per carton"
+            }
+          ],
+          "subcategory": "Accessories",
+          "demoPrice": 190,
+          "demoMoq": 5
+        },
+        {
+          "headline": "Wi-Fi 6 Access Point",
+          "art": "router",
+          "unit": "piece",
+          "description": "A sample ceiling access point for offices.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Fixture"
+            },
+            {
+              "label": "Speed",
+              "value": "3000 Mbps"
+            },
+            {
+              "label": "Power",
+              "value": "PoE"
+            },
+            {
+              "label": "Warranty",
+              "value": "24 months"
+            }
+          ],
+          "subcategory": "Networking & security",
+          "demoPrice": 74,
+          "demoMoq": 10
+        },
+        {
+          "headline": "Mechanical Keyboard",
+          "art": "keyboard",
+          "unit": "carton",
+          "description": "A sample wired keyboard sold by the carton.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Demo"
+            },
+            {
+              "label": "Layout",
+              "value": "US or regional"
+            },
+            {
+              "label": "Connector",
+              "value": "USB"
+            },
+            {
+              "label": "Pack",
+              "value": "10 per carton"
+            }
+          ],
+          "subcategory": "Accessories",
+          "demoPrice": 210,
+          "demoMoq": 5
+        },
+        {
+          "headline": "1 TB Portable SSD",
+          "art": "drive",
+          "unit": "piece",
+          "description": "A sample shock-resistant portable drive.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Specimen"
+            },
+            {
+              "label": "Interface",
+              "value": "USB 3.2"
+            },
+            {
+              "label": "Speed",
+              "value": "1050 MB/s"
+            },
+            {
+              "label": "Warranty",
+              "value": "36 months"
+            }
+          ],
+          "subcategory": "Power & storage",
+          "demoPrice": 79,
+          "demoMoq": 20
+        },
+        {
+          "headline": "4 MP Security Camera",
+          "art": "camera",
+          "unit": "piece",
+          "description": "A sample outdoor network camera.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Fixture"
+            },
+            {
+              "label": "Resolution",
+              "value": "2560 x 1440"
+            },
+            {
+              "label": "Rating",
+              "value": "IP67"
+            },
+            {
+              "label": "Warranty",
+              "value": "24 months"
+            }
+          ],
+          "subcategory": "Networking & security",
+          "demoPrice": 39,
+          "demoMoq": 20
+        },
+        {
+          "headline": "10-inch Rugged Tablet",
+          "art": "tablet",
+          "unit": "piece",
+          "description": "A sample tablet for warehouse and field teams.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Memory",
+              "value": "8 GB"
+            },
+            {
+              "label": "Storage",
+              "value": "128 GB"
+            },
+            {
+              "label": "Battery",
+              "value": "8000 mAh Li-ion"
+            }
+          ],
+          "subcategory": "Computers",
+          "demoPrice": 245,
+          "demoMoq": 10
+        },
+        {
+          "headline": "1500 VA UPS",
+          "art": "ups",
+          "unit": "piece",
+          "description": "A sample line-interactive backup unit.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Specimen"
+            },
+            {
+              "label": "Capacity",
+              "value": "1500 VA / 900 W"
+            },
+            {
+              "label": "Input",
+              "value": "230 V"
+            },
+            {
+              "label": "Warranty",
+              "value": "24 months"
+            }
+          ],
+          "subcategory": "Power & storage",
+          "demoPrice": 112,
+          "demoMoq": 5
+        },
+        {
+          "headline": "15.6-inch Student Laptop",
+          "art": "laptop",
+          "unit": "piece",
+          "subcategory": "Computers",
+          "demoPrice": 310,
+          "demoMoq": 10,
+          "description": "A sample entry laptop for schools and training rooms.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Warranty",
+              "value": "12 months"
+            }
+          ]
+        },
+        {
+          "headline": "Compact Mini PC",
+          "art": "monitor",
+          "unit": "piece",
+          "subcategory": "Computers",
+          "demoPrice": 228,
+          "demoMoq": 10,
+          "description": "A sample small-form desktop for counters and kiosks.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Warranty",
+              "value": "12 months"
+            }
+          ]
+        },
+        {
+          "headline": "Handheld Data Terminal",
+          "art": "scanner",
+          "unit": "piece",
+          "subcategory": "Point of sale",
+          "demoPrice": 165,
+          "demoMoq": 10,
+          "description": "A sample Android terminal with a built-in scanner.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Warranty",
+              "value": "12 months"
+            }
+          ]
+        },
+        {
+          "headline": "Label Printer, 4-inch",
+          "art": "printer",
+          "unit": "piece",
+          "subcategory": "Point of sale",
+          "demoPrice": 96,
+          "demoMoq": 10,
+          "description": "A sample thermal label printer for dispatch desks.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Warranty",
+              "value": "12 months"
+            }
+          ]
+        },
+        {
+          "headline": "Wireless Earbuds, Bulk",
+          "art": "headset",
+          "unit": "carton",
+          "subcategory": "Accessories",
+          "demoPrice": 240,
+          "demoMoq": 5,
+          "description": "Sample earbuds packed by the carton.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Warranty",
+              "value": "12 months"
+            }
+          ]
+        },
+        {
+          "headline": "10000 mAh Power Bank",
+          "art": "charger",
+          "unit": "carton",
+          "subcategory": "Accessories",
+          "demoPrice": 215,
+          "demoMoq": 5,
+          "description": "Sample power banks packed by the carton.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Warranty",
+              "value": "12 months"
+            }
+          ]
+        },
+        {
+          "headline": "8-Port PoE Switch",
+          "art": "router",
+          "unit": "piece",
+          "subcategory": "Networking & security",
+          "demoPrice": 52,
+          "demoMoq": 20,
+          "description": "A sample unmanaged switch that powers cameras.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Warranty",
+              "value": "12 months"
+            }
+          ]
+        },
+        {
+          "headline": "Wireless Mouse, Bulk",
+          "art": "keyboard",
+          "unit": "carton",
+          "subcategory": "Accessories",
+          "demoPrice": 130,
+          "demoMoq": 5,
+          "description": "Sample mice packed by the carton.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Warranty",
+              "value": "12 months"
+            }
+          ]
+        },
+        {
+          "headline": "64 GB USB Drive, Bulk",
+          "art": "drive",
+          "unit": "carton",
+          "subcategory": "Power & storage",
+          "demoPrice": 185,
+          "demoMoq": 5,
+          "description": "Sample flash drives for custom branding.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Warranty",
+              "value": "12 months"
+            }
+          ]
+        },
+        {
+          "headline": "Video Doorbell Kit",
+          "art": "camera",
+          "unit": "piece",
+          "subcategory": "Networking & security",
+          "demoPrice": 34,
+          "demoMoq": 30,
+          "description": "A sample doorbell camera with indoor chime.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Warranty",
+              "value": "12 months"
+            }
+          ]
+        },
+        {
+          "headline": "8-inch POS Tablet",
+          "art": "tablet",
+          "unit": "piece",
+          "subcategory": "Computers",
+          "demoPrice": 158,
+          "demoMoq": 10,
+          "description": "A sample counter tablet with stand.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Warranty",
+              "value": "12 months"
+            }
+          ]
+        },
+        {
+          "headline": "600 VA Line-Interactive UPS",
+          "art": "ups",
+          "unit": "piece",
+          "subcategory": "Power & storage",
+          "demoPrice": 46,
+          "demoMoq": 20,
+          "description": "A sample backup unit for desktops.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Warranty",
+              "value": "12 months"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "category": "grocery",
+      "items": [
+        {
+          "headline": "Basmati Rice, 25 kg",
+          "art": "rice",
+          "unit": "bag",
+          "description": "Sample aged long-grain rice in food-grade bags.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Placeholder"
+            },
+            {
+              "label": "Origin",
+              "value": "India"
+            },
+            {
+              "label": "Storage",
+              "value": "Cool and dry"
+            },
+            {
+              "label": "Shelf life",
+              "value": "18 months"
+            }
+          ],
+          "subcategory": "Rice & grains",
+          "demoPrice": 31,
+          "demoMoq": 100
+        },
+        {
+          "headline": "Roasted Coffee Beans",
+          "art": "coffee",
+          "unit": "case",
+          "description": "Sample medium-roast beans in valve bags.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Pack",
+              "value": "12 x 1 kg"
+            },
+            {
+              "label": "Storage",
+              "value": "Ambient"
+            },
+            {
+              "label": "Shelf life",
+              "value": "12 months"
+            }
+          ],
+          "subcategory": "Beverages",
+          "demoPrice": 128,
+          "demoMoq": 10
+        },
+        {
+          "headline": "Extra Virgin Olive Oil",
+          "art": "oil",
+          "unit": "case",
+          "description": "Sample cold-extracted oil in glass bottles.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Mock"
+            },
+            {
+              "label": "Pack",
+              "value": "12 x 750 ml"
+            },
+            {
+              "label": "Storage",
+              "value": "Away from light"
+            },
+            {
+              "label": "Shelf life",
+              "value": "18 months"
+            }
+          ],
+          "subcategory": "Oils & spices",
+          "demoPrice": 84,
+          "demoMoq": 20
+        },
+        {
+          "headline": "Whole Black Pepper",
+          "art": "spice",
+          "unit": "bag",
+          "description": "Sample sorted whole peppercorns.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Placeholder"
+            },
+            {
+              "label": "Pack",
+              "value": "10 kg"
+            },
+            {
+              "label": "Allergens",
+              "value": "None declared"
+            },
+            {
+              "label": "Shelf life",
+              "value": "24 months"
+            }
+          ],
+          "subcategory": "Oils & spices",
+          "demoPrice": 68,
+          "demoMoq": 25
+        },
+        {
+          "headline": "Tinned Chopped Tomatoes",
+          "art": "tin",
+          "unit": "case",
+          "description": "Sample tinned tomatoes for food service.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Mock"
+            },
+            {
+              "label": "Pack",
+              "value": "24 x 400 g"
+            },
+            {
+              "label": "Allergens",
+              "value": "None declared"
+            },
+            {
+              "label": "Shelf life",
+              "value": "30 months"
+            }
+          ],
+          "subcategory": "Pantry",
+          "demoPrice": 22,
+          "demoMoq": 100
+        },
+        {
+          "headline": "Cashew Kernels W320",
+          "art": "nuts",
+          "unit": "carton",
+          "description": "Sample vacuum-packed cashew kernels.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Pack",
+              "value": "10 kg"
+            },
+            {
+              "label": "Allergens",
+              "value": "Tree nuts"
+            },
+            {
+              "label": "Shelf life",
+              "value": "12 months"
+            }
+          ],
+          "subcategory": "Snacks & sweeteners",
+          "demoPrice": 86,
+          "demoMoq": 20
+        },
+        {
+          "headline": "Assam Black Tea",
+          "art": "tea",
+          "unit": "case",
+          "description": "Sample loose-leaf black tea.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Trial"
+            },
+            {
+              "label": "Pack",
+              "value": "20 x 500 g"
+            },
+            {
+              "label": "Shelf life",
+              "value": "24 months"
+            },
+            {
+              "label": "Storage",
+              "value": "Cool and dry"
+            }
+          ],
+          "subcategory": "Beverages",
+          "demoPrice": 54,
+          "demoMoq": 20
+        },
+        {
+          "headline": "White Cane Sugar, 50 kg",
+          "art": "sugar",
+          "unit": "bag",
+          "description": "Sample refined sugar in lined bags.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Trial"
+            },
+            {
+              "label": "Origin",
+              "value": "India"
+            },
+            {
+              "label": "Shelf life",
+              "value": "24 months"
+            },
+            {
+              "label": "Storage",
+              "value": "Dry"
+            }
+          ],
+          "subcategory": "Snacks & sweeteners",
+          "demoPrice": 34,
+          "demoMoq": 100
+        },
+        {
+          "headline": "Durum Wheat Pasta",
+          "art": "pasta",
+          "unit": "case",
+          "description": "Sample dried pasta for food service.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Mock"
+            },
+            {
+              "label": "Pack",
+              "value": "20 x 500 g"
+            },
+            {
+              "label": "Allergens",
+              "value": "Gluten"
+            },
+            {
+              "label": "Shelf life",
+              "value": "36 months"
+            }
+          ],
+          "subcategory": "Pantry",
+          "demoPrice": 19,
+          "demoMoq": 100
+        },
+        {
+          "headline": "Wildflower Honey",
+          "art": "honey",
+          "unit": "case",
+          "description": "Sample filtered honey in glass jars.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Trial"
+            },
+            {
+              "label": "Pack",
+              "value": "12 x 500 g"
+            },
+            {
+              "label": "Allergens",
+              "value": "None declared"
+            },
+            {
+              "label": "Shelf life",
+              "value": "18 months"
+            }
+          ],
+          "subcategory": "Snacks & sweeteners",
+          "demoPrice": 47,
+          "demoMoq": 30
+        },
+        {
+          "headline": "Rice Noodles",
+          "art": "noodles",
+          "unit": "carton",
+          "description": "Sample flat rice noodles.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Dummy"
+            },
+            {
+              "label": "Pack",
+              "value": "30 x 400 g"
+            },
+            {
+              "label": "Allergens",
+              "value": "None declared"
+            },
+            {
+              "label": "Shelf life",
+              "value": "24 months"
+            }
+          ],
+          "subcategory": "Pantry",
+          "demoPrice": 26,
+          "demoMoq": 50
+        },
+        {
+          "headline": "Sparkling Fruit Drink",
+          "art": "drink",
+          "unit": "case",
+          "description": "Sample canned drink, no added colour.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Dummy"
+            },
+            {
+              "label": "Pack",
+              "value": "24 x 330 ml"
+            },
+            {
+              "label": "Shelf life",
+              "value": "12 months"
+            },
+            {
+              "label": "Storage",
+              "value": "Ambient"
+            }
+          ],
+          "subcategory": "Beverages",
+          "demoPrice": 11,
+          "demoMoq": 200
+        },
+        {
+          "headline": "Sona Masoori Rice, 25 kg",
+          "art": "rice",
+          "unit": "bag",
+          "subcategory": "Rice & grains",
+          "demoPrice": 27,
+          "demoMoq": 100,
+          "description": "Sample medium-grain rice.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Shelf life",
+              "value": "18 months"
+            },
+            {
+              "label": "Allergens",
+              "value": "See label"
+            }
+          ]
+        },
+        {
+          "headline": "Instant Coffee, 1 kg Jars",
+          "art": "coffee",
+          "unit": "case",
+          "subcategory": "Beverages",
+          "demoPrice": 96,
+          "demoMoq": 20,
+          "description": "Sample spray-dried coffee.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Shelf life",
+              "value": "18 months"
+            },
+            {
+              "label": "Allergens",
+              "value": "See label"
+            }
+          ]
+        },
+        {
+          "headline": "Refined Sunflower Oil",
+          "art": "oil",
+          "unit": "case",
+          "subcategory": "Oils & spices",
+          "demoPrice": 29,
+          "demoMoq": 100,
+          "description": "Sample cooking oil in bottles.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Shelf life",
+              "value": "18 months"
+            },
+            {
+              "label": "Allergens",
+              "value": "See label"
+            }
+          ]
+        },
+        {
+          "headline": "Ground Turmeric",
+          "art": "spice",
+          "unit": "bag",
+          "subcategory": "Oils & spices",
+          "demoPrice": 44,
+          "demoMoq": 40,
+          "description": "Sample ground turmeric in lined bags.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Shelf life",
+              "value": "18 months"
+            },
+            {
+              "label": "Allergens",
+              "value": "See label"
+            }
+          ]
+        },
+        {
+          "headline": "Chickpeas, Tinned",
+          "art": "tin",
+          "unit": "case",
+          "subcategory": "Pantry",
+          "demoPrice": 18,
+          "demoMoq": 100,
+          "description": "Sample tinned chickpeas.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Shelf life",
+              "value": "18 months"
+            },
+            {
+              "label": "Allergens",
+              "value": "See label"
+            }
+          ]
+        },
+        {
+          "headline": "California-style Almonds",
+          "art": "nuts",
+          "unit": "carton",
+          "subcategory": "Snacks & sweeteners",
+          "demoPrice": 94,
+          "demoMoq": 20,
+          "description": "Sample whole almonds, vacuum packed.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Shelf life",
+              "value": "18 months"
+            },
+            {
+              "label": "Allergens",
+              "value": "See label"
+            }
+          ]
+        },
+        {
+          "headline": "Green Tea Bags",
+          "art": "tea",
+          "unit": "case",
+          "subcategory": "Beverages",
+          "demoPrice": 62,
+          "demoMoq": 20,
+          "description": "Sample enveloped tea bags.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Shelf life",
+              "value": "18 months"
+            },
+            {
+              "label": "Allergens",
+              "value": "See label"
+            }
+          ]
+        },
+        {
+          "headline": "Brown Sugar Sachets",
+          "art": "sugar",
+          "unit": "case",
+          "subcategory": "Snacks & sweeteners",
+          "demoPrice": 24,
+          "demoMoq": 50,
+          "description": "Sample portion sachets for food service.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Shelf life",
+              "value": "18 months"
+            },
+            {
+              "label": "Allergens",
+              "value": "See label"
+            }
+          ]
+        },
+        {
+          "headline": "Penne Pasta, 5 kg",
+          "art": "pasta",
+          "unit": "case",
+          "subcategory": "Pantry",
+          "demoPrice": 23,
+          "demoMoq": 80,
+          "description": "Sample food-service pasta.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Shelf life",
+              "value": "18 months"
+            },
+            {
+              "label": "Allergens",
+              "value": "See label"
+            }
+          ]
+        },
+        {
+          "headline": "Squeeze-Bottle Honey",
+          "art": "honey",
+          "unit": "case",
+          "subcategory": "Snacks & sweeteners",
+          "demoPrice": 39,
+          "demoMoq": 40,
+          "description": "Sample filtered honey.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Shelf life",
+              "value": "18 months"
+            },
+            {
+              "label": "Allergens",
+              "value": "See label"
+            }
+          ]
+        },
+        {
+          "headline": "Instant Noodle Cups",
+          "art": "noodles",
+          "unit": "carton",
+          "subcategory": "Pantry",
+          "demoPrice": 14,
+          "demoMoq": 200,
+          "description": "Sample noodle cups, mixed flavours.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Shelf life",
+              "value": "18 months"
+            },
+            {
+              "label": "Allergens",
+              "value": "See label"
+            }
+          ]
+        },
+        {
+          "headline": "Mango Juice Drink",
+          "art": "drink",
+          "unit": "case",
+          "subcategory": "Beverages",
+          "demoPrice": 9,
+          "demoMoq": 300,
+          "description": "Sample canned juice drink.",
+          "attributes": [
+            {
+              "label": "Brand",
+              "value": "Sample"
+            },
+            {
+              "label": "Shelf life",
+              "value": "18 months"
+            },
+            {
+              "label": "Allergens",
+              "value": "See label"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "requests": [
+    {
+      "productId": "p-1",
+      "quantity": 60,
+      "destination": "India",
+      "daysAgo": 1,
+      "message": "Please quote with a regional keyboard layout."
+    },
+    {
+      "productId": "p-3",
+      "quantity": 150,
+      "destination": "Germany",
+      "daysAgo": 3,
+      "message": "Can you ship in two lots?",
+      "quote": {
+        "discount": 0.03,
+        "terms": "Ex-works; two shipments, freight and duties excluded."
+      }
+    },
+    {
+      "productId": "p-8",
+      "quantity": 400,
+      "destination": "India",
+      "daysAgo": 4,
+      "message": "Need lot numbers on the packing list.",
+      "quote": {
+        "discount": 0.05,
+        "terms": "Sample quote. Freight, duties and taxes excluded."
+      }
+    }
+  ],
+  "orders": [
+    {
+      "destination": "India",
+      "daysAgo": 6,
+      "lines": [
+        {
+          "productId": "p-5",
+          "quantity": 50
+        },
+        {
+          "productId": "p-2",
+          "quantity": 100
+        }
+      ]
+    },
+    {
+      "destination": "Singapore",
+      "daysAgo": 19,
+      "lines": [
+        {
+          "productId": "p-4",
+          "quantity": 200
+        }
+      ]
+    }
   ]
 }

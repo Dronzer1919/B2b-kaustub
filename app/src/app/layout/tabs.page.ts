@@ -1,11 +1,10 @@
-import { Component } from '@angular/core';
-import { IonIcon, IonLabel, IonTabBar, IonTabButton, IonTabs } from '@ionic/angular';
-import { addIcons } from 'ionicons';
-import { gridOutline, homeOutline, personOutline } from 'ionicons/icons';
+import { Component, inject } from '@angular/core';
+import { IonBadge, IonIcon, IonLabel, IonTabBar, IonTabButton, IonTabs } from '@ionic/angular';
+import { CartStore } from '../core/data/cart.store';
 
 @Component({
   selector: 'app-tabs',
-  imports: [IonIcon, IonLabel, IonTabBar, IonTabButton, IonTabs],
+  imports: [IonBadge, IonIcon, IonLabel, IonTabBar, IonTabButton, IonTabs],
   styles: `
     @media (min-width: 992px) {
       ion-tab-bar {
@@ -16,24 +15,26 @@ import { gridOutline, homeOutline, personOutline } from 'ionicons/icons';
   template: `
     <ion-tabs>
       <ion-tab-bar slot="bottom">
-        <ion-tab-button tab="home" href="/home">
-          <ion-icon name="home-outline" aria-hidden="true" />
-          <ion-label i18n>Home</ion-label>
-        </ion-tab-button>
-        <ion-tab-button tab="catalog" href="/catalog">
-          <ion-icon name="grid-outline" aria-hidden="true" />
-          <ion-label i18n>Catalog</ion-label>
-        </ion-tab-button>
-        <ion-tab-button tab="account" href="/account">
-          <ion-icon name="person-outline" aria-hidden="true" />
-          <ion-label i18n>Account</ion-label>
-        </ion-tab-button>
+        @for (tab of tabs; track tab.id) {
+          <ion-tab-button [tab]="tab.id" [href]="'/' + tab.id">
+            <ion-icon [name]="tab.icon" aria-hidden="true" />
+            <ion-label>{{ tab.label }}</ion-label>
+            @if (tab.id === 'cart' && cart.count()) {
+              <ion-badge>{{ cart.count() }}</ion-badge>
+            }
+          </ion-tab-button>
+        }
       </ion-tab-bar>
     </ion-tabs>
   `,
 })
 export class TabsPage {
-  constructor() {
-    addIcons({ homeOutline, gridOutline, personOutline });
-  }
+  protected readonly cart = inject(CartStore);
+  protected readonly tabs = [
+    { id: 'home', icon: 'home-outline', label: $localize`Home` },
+    { id: 'catalog', icon: 'grid-outline', label: $localize`Catalog` },
+    { id: 'suppliers', icon: 'business-outline', label: $localize`Suppliers` },
+    { id: 'cart', icon: 'cart-outline', label: $localize`Cart` },
+    { id: 'account', icon: 'person-outline', label: $localize`Account` },
+  ];
 }

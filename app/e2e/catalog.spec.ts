@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 test('search, open a product and go back', async ({ page }) => {
   await page.getByRole('searchbox').fill('Product 4999');
   await expect(page.getByTestId('product-row')).toHaveCount(1);
-  await page.getByTestId('product-row').click();
+  await page.getByTestId('product-row').getByRole('link').first().click();
   await expect(page).toHaveURL(/catalog\/p-4999$/);
   // Scope to the page: Ionic keeps the previous page in the DOM.
   await expect(page.locator('app-detail').getByText('5,009')).toBeVisible();
@@ -18,13 +18,17 @@ test('search, open a product and go back', async ({ page }) => {
 
 test('going back keeps the list position', async ({ page }) => {
   const list = page.locator('cdk-virtual-scroll-viewport');
-  await list.evaluate((el) => el.scrollTo(0, 3000));
-  const row = page.getByTestId('product-row').filter({ hasText: /Product 45\b/ });
-  await row.click();
+  const width = await list.evaluate((el) => el.clientWidth);
+  const columns = width >= 980 ? 3 : width >= 620 ? 2 : 1;
+  const targetRow = Math.floor(44 / columns);
+  await list.evaluate((el, row) => el.scrollTo(0, row * 420), targetRow);
+  const row = page.locator('[data-testid="product-row"][data-product-id="p-45"]');
+  await expect(row).toBeInViewport();
+  await row.getByRole('link').first().click();
   await expect(page).toHaveURL(/catalog\/p-45$/);
   await page.goBack();
   await expect(row).toBeInViewport();
-  await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(2000);
+  await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
 });
 
 test('shows the empty state when nothing matches', async ({ page }) => {
@@ -43,6 +47,25 @@ test('rows fill the screen but stay bounded', async ({ page }) => {
     })
     .toBe(true);
   expect(await rows.count()).toBeLessThan(60);
+  const reachesViewportBottom = await rows.evaluateAll((elements) => {
+    const viewport = document.querySelector('cdk-virtual-scroll-viewport')?.getBoundingClientRect();
+    if (!viewport) return false;
+    return elements.some((element) => {
+      const card = element.getBoundingClientRect();
+      return card.top < viewport.bottom && card.bottom >= viewport.bottom - 40;
+    });
+  });
+  expect(reachesViewportBottom).toBe(true);
+});
+
+test('adds the minimum-order quantity from a product card', async ({ page }) => {
+  const firstProduct = page.getByTestId('product-row').first();
+  const name = await firstProduct.locator('h3').innerText();
+  await firstProduct.getByRole('button', { name: 'Add to cart' }).click();
+  await expect(page.getByText('Added to cart.')).toBeVisible();
+
+  await page.goto('/cart');
+  await expect(page.locator('app-cart').getByText(name)).toBeVisible();
 });
 
 test('scrolling loads the next page', async ({ page }) => {

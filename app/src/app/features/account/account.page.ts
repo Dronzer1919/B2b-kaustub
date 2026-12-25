@@ -39,8 +39,13 @@ import { AppShellService } from '../../core/platform/app-shell.service';
       <ion-toolbar><ion-title i18n>Account</ion-title></ion-toolbar>
     </ion-header>
     <ion-content>
-      <div class="app-column">
-        <ion-list>
+      <div class="app-column ion-padding">
+        <div class="grid">
+          <a class="card lift" routerLink="/requests"><strong i18n>Quote requests</strong></a>
+          <a class="card lift" routerLink="/orders"><strong i18n>Orders</strong></a>
+          <a class="card lift" routerLink="/item/new"><strong i18n>Add a product</strong></a>
+        </div>
+        <ion-list class="card ion-margin-top">
           @if (session.user(); as user) {
             <ion-item>
               <ion-label>

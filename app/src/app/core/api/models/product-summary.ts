@@ -3,13 +3,41 @@
 
 import { Category } from '../models/category';
 export interface ProductSummary {
+
+  /**
+   * Illustration key when there is no photo
+   */
+  art?: string;
   category: Category;
   currency: string;
+
+  /**
+   * Descriptive title shown above the listing name
+   */
+  headline?: string;
   id: string;
+  leadTimeDays?: number;
+
+  /**
+   * Unit price at the largest quantity tier
+   */
+  minPrice?: number;
   moq: number;
   name: string;
   price: number;
+  rating?: number;
+  reviews?: number;
+  shipsTo?: Array<string>;
+  subcategory?: string;
   supplierCountry: string;
+  supplierId?: string;
   supplierName: string;
+  supplierYears?: number;
   unit: string;
+  unitsSold?: number;
+
+  /**
+   * Platform-verified supplier
+   */
+  verified?: boolean;
 }

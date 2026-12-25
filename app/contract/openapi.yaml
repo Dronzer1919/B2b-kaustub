@@ -30,6 +30,12 @@ paths:
         - { name: category, in: query, schema: { $ref: '#/components/schemas/Category' } }
         - { name: country, in: query, schema: { type: string } }
         - { name: maxMoq, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: maxPrice, in: query, schema: { type: number, minimum: 0 } }
+        - { name: shipsTo, in: query, schema: { type: string } }
+        - { name: verified, in: query, schema: { type: boolean } }
+        - { name: supplierId, in: query, schema: { type: string } }
+        - { name: subcategory, in: query, schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string, enum: [relevance, priceAsc, priceDesc, leadTime, rating, popular] } }
         - { name: cursor, in: query, schema: { type: string } }
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 10000 } }
       responses:
@@ -92,6 +98,151 @@ paths:
         '404': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
         '500': { $ref: '#/components/responses/Error' }
+  /api/suppliers:
+    get:
+      tags: [suppliers]
+      operationId: listSuppliers
+      responses:
+        '200':
+          description: All suppliers
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Supplier' } }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/suppliers/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [suppliers]
+      operationId: getSupplier
+      responses:
+        '200':
+          description: One supplier
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Supplier' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/rfqs:
+    get:
+      tags: [rfqs]
+      operationId: listRfqs
+      security: [{ bearer: [] }]
+      responses:
+        '200':
+          description: Requests visible to the user
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Rfq' } }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [rfqs]
+      operationId: createRfq
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RfqInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Rfq' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/rfqs/{id}/quote:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [rfqs]
+      operationId: sendQuote
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/QuoteInput' }
+      responses:
+        '200':
+          description: Quoted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Rfq' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/rfqs/{id}/accept:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [rfqs]
+      operationId: acceptQuote
+      security: [{ bearer: [] }]
+      responses:
+        '201':
+          description: Order created from the quote
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/orders:
+    get:
+      tags: [orders]
+      operationId: listOrders
+      security: [{ bearer: [] }]
+      responses:
+        '200':
+          description: Orders of the user
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Order' } }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [orders]
+      operationId: createOrder
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OrderInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
 components:
   securitySchemes:
     bearer: { type: http, scheme: bearer }
@@ -147,12 +298,135 @@ components:
         unit: { type: string }
         supplierName: { type: string }
         supplierCountry: { type: string }
+        headline: { type: string, description: Descriptive title shown above the listing name }
+        art: { type: string, description: Illustration key when there is no photo }
+        supplierId: { type: string }
+        verified: { type: boolean, description: Platform-verified supplier }
+        rating: { type: number }
+        leadTimeDays: { type: integer }
+        shipsTo: { type: array, items: { type: string } }
+        subcategory: { type: string }
+        minPrice: { type: number, description: Unit price at the largest quantity tier }
+        unitsSold: { type: integer }
+        reviews: { type: integer }
+        supplierYears: { type: integer }
+    Tier:
+      type: object
+      required: [minQty, unitPrice]
+      properties:
+        minQty: { type: integer }
+        unitPrice: { type: number }
+    Attribute:
+      type: object
+      required: [label, value]
+      properties:
+        label: { type: string }
+        value: { type: string }
+    Supplier:
+      type: object
+      required: [id, name, country, verified, rating, reviews, years, responseHours, onTimePercent, about, capabilities, certifications, shipsTo, productCount]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        country: { type: string }
+        verified: { type: boolean }
+        rating: { type: number }
+        reviews: { type: integer }
+        years: { type: integer }
+        responseHours: { type: integer }
+        onTimePercent: { type: integer }
+        about: { type: string }
+        capabilities: { type: array, items: { type: string } }
+        certifications: { type: array, items: { type: string }, description: Supplier-provided claims }
+        shipsTo: { type: array, items: { type: string } }
+        productCount: { type: integer }
+    RfqInput:
+      type: object
+      required: [productId, quantity, destination, message]
+      properties:
+        productId: { type: string }
+        quantity: { type: integer, minimum: 1 }
+        destination: { type: string, minLength: 1 }
+        targetDate: { type: string, nullable: true }
+        message: { type: string, maxLength: 500 }
+    QuoteInput:
+      type: object
+      required: [unitPrice, leadTimeDays, terms]
+      properties:
+        unitPrice: { type: number, minimum: 0.01 }
+        leadTimeDays: { type: integer, minimum: 0 }
+        terms: { type: string, minLength: 1, maxLength: 300 }
+    Quote:
+      type: object
+      required: [unitPrice, currency, leadTimeDays, terms, validUntil]
+      properties:
+        unitPrice: { type: number }
+        currency: { type: string }
+        leadTimeDays: { type: integer }
+        terms: { type: string }
+        validUntil: { type: string }
+    Rfq:
+      type: object
+      required: [id, createdAt, productId, productName, quantity, unit, destination, targetDate, message, status, buyerName, supplierName, quote]
+      properties:
+        id: { type: string }
+        createdAt: { type: string }
+        productId: { type: string }
+        productName: { type: string }
+        quantity: { type: integer }
+        unit: { type: string }
+        destination: { type: string }
+        targetDate: { type: string, nullable: true }
+        message: { type: string }
+        status: { type: string, enum: [open, quoted, accepted] }
+        buyerName: { type: string }
+        supplierName: { type: string }
+        quote:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Quote'
+    OrderInput:
+      type: object
+      required: [destination, lines]
+      properties:
+        destination: { type: string, minLength: 1 }
+        lines:
+          type: array
+          items:
+            type: object
+            required: [productId, quantity]
+            properties:
+              productId: { type: string }
+              quantity: { type: integer, minimum: 1 }
+    OrderLine:
+      type: object
+      required: [productId, name, quantity, unit, unitPrice, supplierName]
+      properties:
+        productId: { type: string }
+        name: { type: string }
+        quantity: { type: integer }
+        unit: { type: string }
+        unitPrice: { type: number }
+        supplierName: { type: string }
+    Order:
+      type: object
+      required: [id, createdAt, destination, currency, total, status, lines]
+      properties:
+        id: { type: string }
+        createdAt: { type: string }
+        destination: { type: string }
+        currency: { type: string }
+        total: { type: number }
+        status: { type: string, enum: [placed] }
+        lines: { type: array, items: { $ref: '#/components/schemas/OrderLine' } }
     Product:
       allOf:
         - $ref: '#/components/schemas/ProductSummary'
         - type: object
           required: [description, leadTimeDays, ownerId, photo]
           properties:
+            tiers: { type: array, items: { $ref: '#/components/schemas/Tier' } }
+            attributes: { type: array, items: { $ref: '#/components/schemas/Attribute' } }
             description: { type: string }
             leadTimeDays: { type: integer }
             ownerId: { type: string, nullable: true }

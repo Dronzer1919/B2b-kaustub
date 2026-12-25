@@ -7,7 +7,7 @@ import { createMockApi } from './api.mjs';
 
 const root = resolve('dist/app/browser');
 const port = Number(process.env.PORT) || 4300;
-const api = createMockApi();
+const api = createMockApi({ demo: process.argv.includes('--demo') });
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
