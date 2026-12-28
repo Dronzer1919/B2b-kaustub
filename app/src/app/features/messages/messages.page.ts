@@ -9,7 +9,7 @@ import { SiteHeader } from '../../layout/site-header';
 import { Notifier } from '../../shared/ui/notifier.service';
 import { StateView } from '../../shared/ui/state-view';
 
-/** Chat between a buyer and a supplier. ?supplier= and ?product= open a new one. */
+/** Chat of a manufacturer with a buyer or an administrator. ?supplier= and ?product= open one. */
 @Component({
   selector: 'app-messages',
   imports: [
@@ -96,7 +96,15 @@ import { StateView } from '../../shared/ui/state-view';
                   <span class="muted">{{ c.productName }}</span>
                 </button>
               } @empty {
-                <p class="muted" i18n>No conversations yet. Open a product and choose Chat now.</p>
+                @if (role() === 'buyer') {
+                  <p class="muted" i18n>
+                    No conversations yet. Open a product and choose Chat now.
+                  </p>
+                } @else if (role() === 'admin') {
+                  <p class="muted" i18n>No conversations yet. Choose Message on a manufacturer.</p>
+                } @else {
+                  <p class="muted" i18n>No conversations yet.</p>
+                }
               }
             </nav>
             @if (current() || isNew()) {
@@ -112,7 +120,7 @@ import { StateView } from '../../shared/ui/state-view';
                     </div>
                   }
                 } @else {
-                  <p class="muted" i18n>Start a conversation with this supplier.</p>
+                  <p class="muted" i18n>Start a conversation with this manufacturer.</p>
                 }
                 <form (submit)="$event.preventDefault(); send(box)">
                   <input

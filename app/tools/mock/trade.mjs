@@ -183,7 +183,10 @@ export function createTrade(db) {
       if (!Number.isInteger(quantity) || quantity < 1)
         return error(422, 'invalid', 'Enter a quantity of 1 or more.');
       const matching = suppliers.filter(
-        (s) => s.category === body.category && s.shipsTo.includes(body.destination),
+        (s) =>
+          s.status !== 'pending' &&
+          s.category === body.category &&
+          s.shipsTo.includes(body.destination),
       );
       if (!matching.length)
         return error(422, 'invalid', `No supplier ships to ${body.destination} yet.`);
@@ -379,8 +382,13 @@ export function createTrade(db) {
   }
 
   function handleConversations({ method, user, body }) {
+    // Administrators share the support threads and never see what buyers write.
     const mine = (c) =>
-      user.role === 'buyer' ? c.buyerId === user.id : c.supplierId === user.supplierId;
+      user.role === 'admin'
+        ? !!c.support
+        : user.role === 'buyer'
+          ? c.buyerId === user.id
+          : c.supplierId === user.supplierId;
     if (method === 'GET') return ok(conversations.filter(mine).map(publicConversation));
 
     const text = String(body?.text ?? '')
@@ -394,12 +402,13 @@ export function createTrade(db) {
     );
     if (!conversation) {
       const supplier = supplierById(body.supplierId);
-      if (!supplier || user.role !== 'buyer')
+      if (!supplier || user.role === 'supplier')
         return error(404, 'not_found', 'Conversation not found.');
       conversation = {
         id: `c-${conversations.length + 1}`,
         buyerId: user.id,
-        buyerName: user.company || user.name,
+        buyerName: user.role === 'admin' ? 'Platform admin' : user.company || user.name,
+        ...(user.role === 'admin' ? { support: true } : {}),
         supplierId: supplier.id,
         supplierName: supplier.name,
         messages: [],
@@ -409,7 +418,7 @@ export function createTrade(db) {
     const product = body.productId ? find(body.productId) : null;
     if (product)
       Object.assign(conversation, { productId: product.id, productName: title(product) });
-    const from = user.role === 'buyer' ? 'buyer' : 'supplier';
+    const from = user.role;
     conversation.messages.push({ from, text, at: now() });
     if (from === 'buyer' && !hasAccount(conversation.supplierId))
       conversation.messages.push({
@@ -475,5 +484,7 @@ export function createTrade(db) {
     }
   }
 
-  return { handleRfqs, handleOrders, handleConversations };
+  const ordersOf = (buyerId) => orders.filter((o) => o.buyerId === buyerId);
+
+  return { handleRfqs, handleOrders, handleConversations, ordersOf };
 }

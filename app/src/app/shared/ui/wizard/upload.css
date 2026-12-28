@@ -1,0 +1,113 @@
+/* Drop zone, file list and review. */
+.drop {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 36px 16px;
+  border: 2px dashed var(--wz-line);
+  border-radius: 12px;
+  background: var(--wz-soft);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
+}
+.drop.over {
+  border-color: var(--wz);
+  transform: scale(1.015);
+}
+.drop:focus-within {
+  border-color: var(--wz);
+}
+.drop ion-icon {
+  color: var(--wz);
+  font-size: 46px;
+}
+.drop b {
+  color: var(--wz);
+}
+.drop small,
+.meta {
+  color: var(--app-muted);
+  font-size: 0.75rem;
+}
+.file {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+}
+.badge {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 42px;
+  border-radius: 8px;
+  background: var(--wz);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+.badge.pdf {
+  background: #d7322f;
+}
+.file input {
+  width: 100%;
+  padding: 2px 0;
+  border: 0;
+  border-bottom: 1px dashed var(--app-border);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+.file progress {
+  width: 100%;
+  height: 5px;
+  accent-color: var(--wz);
+}
+.remove {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--wz-soft);
+  color: inherit;
+  cursor: pointer;
+}
+.secure {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--wz-soft);
+  font-size: 0.8rem;
+}
+.secure ion-icon {
+  flex: none;
+  color: var(--wz);
+  font-size: 24px;
+}
+.review {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 20px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.review dt {
+  color: var(--app-muted);
+}
+.review dd {
+  margin: 0;
+  font-weight: 600;
+}
+.amount {
+  font-size: 2rem;
+  font-weight: 800;
+}

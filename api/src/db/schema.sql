@@ -19,6 +19,9 @@ CREATE TABLE IF NOT EXISTS users (
   role text NOT NULL CHECK (role IN ('buyer', 'supplier', 'admin')),
   supplier_id text REFERENCES suppliers
 );
+-- Added after the first release, so databases that already exist get the column too.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'active'
+  CHECK (status IN ('active', 'suspended'));
 CREATE UNIQUE INDEX IF NOT EXISTS users_email ON users (lower(email));
 
 CREATE SEQUENCE IF NOT EXISTS ids;
@@ -110,3 +113,23 @@ CREATE TABLE IF NOT EXISTS messages (
 CREATE INDEX IF NOT EXISTS messages_conversation ON messages (conversation_id, id);
 
 CREATE TABLE IF NOT EXISTS settings (key text PRIMARY KEY, value jsonb NOT NULL);
+
+-- Private to the manufacturer and administrators.
+CREATE TABLE IF NOT EXISTS supplier_documents (
+  id text PRIMARY KEY,
+  supplier_id text NOT NULL REFERENCES suppliers,
+  name text NOT NULL,
+  size integer NOT NULL,
+  uploaded_at timestamptz NOT NULL DEFAULT now(),
+  content text NOT NULL
+);
+CREATE INDEX IF NOT EXISTS supplier_documents_supplier ON supplier_documents (supplier_id);
+
+-- Self-registered manufacturers stay 'pending' until an administrator approves them.
+ALTER TABLE suppliers ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'approved'
+  CHECK (status IN ('pending', 'approved'));
+ALTER TABLE suppliers ADD COLUMN IF NOT EXISTS registration jsonb;
+
+-- Threads between administrators and a manufacturer. There is one per manufacturer.
+ALTER TABLE conversations ADD COLUMN IF NOT EXISTS support boolean NOT NULL DEFAULT false;
+CREATE UNIQUE INDEX IF NOT EXISTS conversations_support ON conversations (supplier_id) WHERE support;

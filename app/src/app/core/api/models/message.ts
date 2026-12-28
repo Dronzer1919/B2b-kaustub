@@ -3,6 +3,6 @@
 
 export interface Message {
   at: string;
-  from: 'buyer' | 'supplier';
+  from: 'buyer' | 'supplier' | 'admin';
   text: string;
 }

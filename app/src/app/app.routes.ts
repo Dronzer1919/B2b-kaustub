@@ -84,6 +84,14 @@ export const routes: Routes = [
     loadComponent: () => import('./features/account/register.page').then((m) => m.RegisterPage),
   },
   {
+    path: 'manufacturer/register',
+    title: $localize`Register as a manufacturer`,
+    loadComponent: () =>
+      import('./features/account/manufacturer-register.page').then(
+        (m) => m.ManufacturerRegisterPage,
+      ),
+  },
+  {
     path: 'item/new',
     title: $localize`New product`,
     loadComponent: () => import('./features/item-form/item-form.page').then((m) => m.ItemFormPage),

@@ -23,13 +23,301 @@ export function createMockApi({ demo = false } = {}) {
   let created = 0;
 
   const userFor = (authorization) =>
-    users.find((user) => authorization === `Bearer token-${user.id}`);
-  const session = ({ password, ...user }) => ({ token: `token-${user.id}`, user });
+    users.find((u) => u.status !== 'suspended' && authorization === `Bearer token-${u.id}`);
+  const session = ({ password, status, ...user }) => ({ token: `token-${user.id}`, user });
 
-  const publicSupplier = ({ category, ...supplier }) => ({
+  const publicSupplier = ({ category, createdAt, status, registration, ...supplier }) => ({
     ...supplier,
     productCount: db.catalogue.filter((p) => p.supplierId === supplier.id).length,
   });
+
+  function listSuppliers(params) {
+    const q = (params.get('q') ?? '').trim().toLowerCase();
+    const verified = params.get('verified') === 'true';
+    const start = Number(params.get('cursor')) || 0;
+    const limit = Math.min(Number(params.get('limit')) || 20, 200);
+    // Added suppliers come first, newest on top.
+    const matches = [
+      ...suppliers.filter((s) => s.createdAt).reverse(),
+      ...suppliers.filter((s) => !s.createdAt),
+    ].filter(
+      (s) =>
+        s.status !== 'pending' &&
+        (!verified || s.verified) &&
+        [s.name, s.country, ...s.capabilities].join(' ').toLowerCase().includes(q),
+    );
+    const end = start + limit;
+    return ok({
+      items: matches.slice(start, end).map(publicSupplier),
+      nextCursor: end < matches.length ? String(end) : null,
+      total: matches.length,
+    });
+  }
+
+  function createSupplier(user, body) {
+    if (!user) return error(401, 'unauthenticated', 'Sign in to continue.');
+    if (user.role !== 'admin')
+      return error(403, 'forbidden', 'Only administrators can add manufacturers.');
+    const fields = {};
+    const value = (key) => String(body?.[key] ?? '').trim();
+    for (const key of ['name', 'country', 'city'])
+      if (value(key).length < 2) fields[key] = 'Use at least 2 characters.';
+    for (const key of ['about', 'employees']) if (!value(key)) fields[key] = 'This is required.';
+    if (!['electronics', 'grocery'].includes(value('category')))
+      fields.category = 'Choose a category.';
+    if (!body?.shipsTo?.length) fields.shipsTo = 'Choose at least one destination.';
+    for (const key of ['years', 'factorySize'])
+      if (!Number.isInteger(body?.[key]) || body[key] < 0) fields[key] = 'Enter a whole number.';
+    if (suppliers.some((s) => s.name.toLowerCase() === value('name').toLowerCase()))
+      fields.name = 'A manufacturer with this name already exists.';
+    if (Object.keys(fields).length)
+      return error(422, 'invalid', 'Check the highlighted fields.', fields);
+    const supplier = {
+      id: `s-${suppliers.length + 1}`,
+      name: value('name'),
+      category: value('category'),
+      country: value('country'),
+      city: value('city'),
+      about: value('about'),
+      employees: value('employees'),
+      years: body.years,
+      factorySize: body.factorySize,
+      shipsTo: body.shipsTo,
+      capabilities: body.capabilities ?? [],
+      certifications: body.certifications ?? [],
+      verified: false,
+      rating: 0,
+      reviews: 0,
+      responseHours: 24,
+      responseRate: 0,
+      onTimePercent: 0,
+      businessType: 'Manufacturer',
+      cover: 'factory',
+      createdAt: new Date().toISOString(),
+    };
+    suppliers.push(supplier);
+    return { status: 201, body: publicSupplier(supplier) };
+  }
+
+  const adminRow = ({ password, ...user }) => {
+    const placed = trade.ordersOf(user.id);
+    return {
+      ...user,
+      status: user.status ?? 'active',
+      orders: placed.length,
+      paid: round(
+        placed
+          .filter((o) => !['pending_payment', 'cancelled'].includes(o.status))
+          .reduce((sum, o) => sum + o.total, 0),
+      ),
+    };
+  };
+
+  function manageUsers({ method, pathname, params, admin, body }) {
+    if (!admin) return error(401, 'unauthenticated', 'Sign in to continue.');
+    if (admin.role !== 'admin')
+      return error(403, 'forbidden', 'Only administrators can manage users.');
+
+    const id = /^\/api\/admin\/users\/([^/]+)\/status$/.exec(pathname)?.[1];
+    if (method === 'POST' && id) {
+      const user = users.find((u) => u.id === id);
+      if (!['active', 'suspended'].includes(body?.status))
+        return error(422, 'invalid', 'Choose a status.');
+      if (id === admin.id) return error(422, 'invalid', 'You cannot change your own status.');
+      if (!user) return error(404, 'not_found', 'User not found.');
+      user.status = body.status;
+      return ok(adminRow(user));
+    }
+    if (pathname !== '/api/admin/users') return error(404, 'not_found', 'Unknown endpoint.');
+
+    if (method === 'GET') {
+      const q = (params.get('q') ?? '').trim().toLowerCase();
+      const start = Number(params.get('cursor')) || 0;
+      const limit = Math.min(Number(params.get('limit')) || 20, 200);
+      const matches = [...users]
+        .reverse()
+        .filter((u) => `${u.name} ${u.email} ${u.company}`.toLowerCase().includes(q));
+      const end = start + limit;
+      return ok({
+        items: matches.slice(start, end).map(adminRow),
+        nextCursor: end < matches.length ? String(end) : null,
+        total: matches.length,
+      });
+    }
+
+    const fields = {};
+    const value = (key) => String(body?.[key] ?? '').trim();
+    if (value('name').length < 2) fields.name = 'Enter a name.';
+    if (value('company').length < 2) fields.company = 'Enter a company.';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value('email'))) fields.email = 'Enter a valid email.';
+    else if (users.some((u) => u.email.toLowerCase() === value('email').toLowerCase()))
+      fields.email = 'This email is already registered.';
+    if (String(body?.password ?? '').length < 8) fields.password = 'Use at least 8 characters.';
+    if (!['buyer', 'supplier', 'admin'].includes(value('role'))) fields.role = 'Choose a role.';
+    if (value('role') === 'supplier' && !suppliers.some((s) => s.id === value('supplierId')))
+      fields.supplierId = 'Choose a manufacturer.';
+    if (Object.keys(fields).length)
+      return error(422, 'invalid', 'Check the highlighted fields.', fields);
+    const user = {
+      id: `u-${users.length + 1}`,
+      name: value('name'),
+      company: value('company'),
+      email: value('email'),
+      password: body.password,
+      role: value('role'),
+      ...(value('role') === 'supplier' ? { supplierId: value('supplierId') } : {}),
+    };
+    users.push(user);
+    return { status: 201, body: adminRow(user) };
+  }
+
+  const documents = [];
+
+  function manageDocuments({ method, supplierId, id, user, body }) {
+    if (!user) return error(401, 'unauthenticated', 'Sign in to continue.');
+    if (user.role !== 'admin' && !(user.role === 'supplier' && user.supplierId === supplierId))
+      return error(403, 'forbidden', 'These documents belong to another manufacturer.');
+    const held = documents.filter((d) => d.supplierId === supplierId);
+    const meta = ({ id, name, size, uploadedAt }) => ({ id, name, size, uploadedAt });
+    if (id) {
+      const found = held.find((d) => d.id === id);
+      if (!found) return error(404, 'not_found', 'Document not found.');
+      if (method === 'GET') return ok({ name: found.name, content: found.content });
+      documents.splice(documents.indexOf(found), 1);
+      return { status: 204, body: null };
+    }
+    if (method === 'GET') return ok(held.map(meta).reverse());
+    const match = /^data:(application\/pdf|image\/png|image\/jpeg);base64,(.+)$/.exec(
+      body?.content ?? '',
+    );
+    if (!match) return error(422, 'invalid', 'Choose a PDF, PNG or JPEG file.');
+    const size = Math.floor((match[2].replace(/=+$/, '').length * 3) / 4);
+    if (size > 5 * 1024 * 1024) return error(422, 'invalid', 'The file is larger than 5 MB.');
+    const document = {
+      id: `d-${++created}`,
+      supplierId,
+      name: String(body.name).slice(0, 120),
+      size,
+      uploadedAt: new Date().toISOString(),
+      content: body.content,
+    };
+    documents.push(document);
+    return { status: 201, body: meta(document) };
+  }
+
+  const FEE = { amount: 99, currency: 'USD' };
+
+  function submitApplication(body, account) {
+    const email = account?.email ?? String(body?.email ?? '').trim();
+    const contactName = account?.name ?? String(body?.contactName ?? '').trim();
+    const given = body?.documents ?? [];
+    const fields = {};
+    if (!account && contactName.length < 2) fields.contactName = 'Enter your name.';
+    if (!account && users.some((u) => u.email.toLowerCase() === email.toLowerCase()))
+      fields.email = 'This email is already registered.';
+    if (!account && String(body?.password ?? '').length < 8)
+      fields.password = 'Use at least 8 characters.';
+    if (!given.length || given.length > 5 || given.some((d) => !String(d.name ?? '').trim()))
+      fields.documents = 'Add 1 to 5 documents, each with a name.';
+    if (!['card', 'bank', 'upi'].includes(body?.paymentMethod))
+      fields.paymentMethod = 'Choose a payment method.';
+    if (Object.keys(fields).length)
+      return error(422, 'invalid', 'Check the highlighted fields.', fields);
+
+    // The company details follow the same rules as the administrator's form.
+    const made = createSupplier({ role: 'admin' }, body.company);
+    if (made.status !== 201) return made;
+    const supplier = suppliers.find((s) => s.id === made.body.id);
+    supplier.status = 'pending';
+    supplier.registration = {
+      contactName,
+      email,
+      fee: FEE.amount,
+      currency: FEE.currency,
+      method: body.paymentMethod,
+      reference: `DEMO-${supplier.id.toUpperCase()}`,
+    };
+    const user = account ?? {
+      id: `u-${users.length + 1}`,
+      name: contactName,
+      email,
+      password: body.password,
+      role: 'supplier',
+    };
+    Object.assign(user, { company: supplier.name, supplierId: supplier.id });
+    if (!account) users.push(user);
+    for (const d of given)
+      manageDocuments({ method: 'POST', supplierId: supplier.id, user, body: d });
+    return ok(session(user), 201);
+  }
+
+  function manageApplications({ method, pathname, user }) {
+    if (!user) return error(401, 'unauthenticated', 'Sign in to continue.');
+    if (pathname === '/api/manufacturers/application') {
+      const own = suppliers.find((s) => s.id === user.supplierId);
+      return own
+        ? ok({ status: own.status ?? 'approved' })
+        : error(403, 'forbidden', 'Only supplier accounts have an application.');
+    }
+    if (user.role !== 'admin')
+      return error(403, 'forbidden', 'Only administrators can approve manufacturers.');
+    const pending = suppliers.filter((s) => s.status === 'pending');
+    if (method === 'GET')
+      return ok(
+        pending.map(({ id, name, country, city, registration }) => ({
+          id,
+          name,
+          country,
+          city,
+          ...registration,
+        })),
+      );
+    const id = /^\/api\/admin\/applications\/([^/]+)\/approve$/.exec(pathname)?.[1];
+    const found = pending.find((s) => s.id === id);
+    if (!found) return error(404, 'not_found', 'There is no pending application.');
+    found.status = 'approved';
+    found.verified = true;
+    found.createdAt = new Date().toISOString();
+    return { status: 204, body: null };
+  }
+
+  const EDITABLE = [
+    'name', 'category', 'country', 'city', 'about', 'employees', 'shipsTo', 'years',
+    'factorySize', 'capabilities', 'certifications',
+  ];
+
+  function supplierDetails({ method, id, user, body }) {
+    if (!user) return error(401, 'unauthenticated', 'Sign in to continue.');
+    if (user.role !== 'admin' && !(user.role === 'supplier' && user.supplierId === id))
+      return error(403, 'forbidden', 'You can only edit your own company.');
+    const supplier = suppliers.find((s) => s.id === id);
+    if (!supplier) return error(404, 'not_found', 'Supplier not found.');
+    const details = () => Object.fromEntries(EDITABLE.map((key) => [key, supplier[key]]));
+    if (method === 'GET') return ok(details());
+
+    const name = String(body?.name ?? '').trim();
+    const fields = {};
+    if (name.length < 2) fields.name = 'Use at least 2 characters.';
+    if (suppliers.some((s) => s.id !== id && s.name.toLowerCase() === name.toLowerCase()))
+      fields.name = 'A manufacturer with this name already exists.';
+    if (!body?.shipsTo?.length) fields.shipsTo = 'Choose at least one destination.';
+    if (Object.keys(fields).length)
+      return error(422, 'invalid', 'Check the highlighted fields.', fields);
+    if (user.role !== 'admin' && (name !== supplier.name || body.country !== supplier.country))
+      supplier.verified = false;
+    for (const key of EDITABLE) supplier[key] = body[key];
+    supplier.name = name;
+    for (const account of users) if (account.supplierId === id) account.company = name;
+    for (const product of db.catalogue)
+      if (product.supplierId === id)
+        Object.assign(product, {
+          supplierName: name,
+          supplierCountry: supplier.country,
+          shipsTo: supplier.shipsTo,
+          verified: supplier.verified,
+        });
+    return ok(details());
+  }
 
   function register(body) {
     const fields = {};
@@ -155,6 +443,10 @@ export function createMockApi({ demo = false } = {}) {
     if (!user) return error(401, 'unauthenticated', 'Sign in to continue.');
     if (user.role !== 'supplier')
       return error(403, 'forbidden', 'Only supplier accounts can manage products.');
+    if (!user.supplierId)
+      return error(403, 'forbidden', 'Register your company first.');
+    if (suppliers.find((s) => s.id === user.supplierId)?.status === 'pending')
+      return error(403, 'forbidden', 'Your registration is waiting for approval.');
     const existing = id ? db.catalogue.find((p) => p.id === id) : null;
     if (id && !existing) return error(404, 'not_found', 'Product not found.');
     if (existing && existing.ownerId !== user.id)
@@ -200,14 +492,38 @@ export function createMockApi({ demo = false } = {}) {
 
     if (method === 'POST' && pathname === '/api/session') {
       const found = users.find((u) => u.email === body?.email && u.password === body?.password);
+      if (found?.status === 'suspended')
+        return error(403, 'suspended', 'This account is suspended.');
       return found
         ? ok(session(found))
         : error(401, 'bad_credentials', 'Email or password is incorrect.');
     }
     if (method === 'POST' && pathname === '/api/users') return register(body);
+    if (method === 'GET' && pathname === '/api/manufacturers/fee') return ok(FEE);
+    if (method === 'POST' && pathname === '/api/manufacturers/applications')
+      return submitApplication(body);
+    if (method === 'POST' && pathname === '/api/manufacturers/onboarding') {
+      if (!user) return error(401, 'unauthenticated', 'Sign in to continue.');
+      if (user.role !== 'supplier' || user.supplierId)
+        return error(403, 'forbidden', 'This account cannot register a company.');
+      return submitApplication(body, user);
+    }
+    if (
+      pathname === '/api/manufacturers/application' ||
+      pathname.startsWith('/api/admin/applications')
+    )
+      return manageApplications({ method, pathname, user });
+    if (pathname.startsWith('/api/admin/users'))
+      return manageUsers({ method, pathname, params: searchParams, admin: user, body });
     if (method === 'GET' && pathname === '/api/home') return home();
 
-    if (method === 'GET' && pathname === '/api/suppliers') return ok(suppliers.map(publicSupplier));
+    if (method === 'GET' && pathname === '/api/suppliers') return listSuppliers(searchParams);
+    if (method === 'POST' && pathname === '/api/suppliers') return createSupplier(user, body);
+    const files = /^\/api\/suppliers\/([^/]+)\/documents(?:\/([^/]+))?$/.exec(pathname);
+    if (files)
+      return manageDocuments({ method, supplierId: files[1], id: files[2], user, body });
+    const editing = match(/^\/api\/suppliers\/([^/]+)\/details$/);
+    if (editing) return supplierDetails({ method, id: editing, user, body });
     const verifyId = match(/^\/api\/suppliers\/([^/]+)\/verification$/);
     if (method === 'POST' && verifyId) {
       if (user?.role !== 'admin') return error(403, 'forbidden', 'Only administrators can verify.');
@@ -220,7 +536,7 @@ export function createMockApi({ demo = false } = {}) {
     }
     const supplierId = match(/^\/api\/suppliers\/([^/]+)$/);
     if (method === 'GET' && supplierId) {
-      const supplier = suppliers.find((s) => s.id === supplierId);
+      const supplier = suppliers.find((s) => s.id === supplierId && s.status !== 'pending');
       return supplier
         ? ok(publicSupplier(supplier))
         : error(404, 'not_found', 'Supplier not found.');

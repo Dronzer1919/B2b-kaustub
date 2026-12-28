@@ -1,9 +1,10 @@
 import { HttpBackend, HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, firstValueFrom, map, throwError } from 'rxjs';
+import { submitApplication } from '../api/fn/applications/submit-application';
 import { signIn } from '../api/fn/session/sign-in';
 import { register } from '../api/fn/session/register';
-import { Credentials, Registration, Session } from '../api/models';
+import { ApplicationInput, Credentials, Registration, Session } from '../api/models';
 import { toAppError } from '../http/app-error';
 
 const KEY = 'session';
@@ -28,6 +29,17 @@ export class SessionStore {
     return this.start(register(this.http, '', { body }));
   }
 
+  /** Registers a manufacturer and signs them in. */
+  applyAsManufacturer(body: ApplicationInput): Promise<void> {
+    return this.start(submitApplication(this.http, '', { body }));
+  }
+
+  /** Takes over a session whose user changed, such as after adding a company. */
+  update(session: Session): void {
+    sessionStorage.setItem(KEY, JSON.stringify(session));
+    this.session.set(session);
+  }
+
   private async start(request: Observable<{ body: Session }>): Promise<void> {
     const session = await firstValueFrom(
       request.pipe(
@@ -35,8 +47,7 @@ export class SessionStore {
         catchError((error) => throwError(() => toAppError(error))),
       ),
     );
-    sessionStorage.setItem(KEY, JSON.stringify(session));
-    this.session.set(session);
+    this.update(session);
   }
 
   signOut(): void {

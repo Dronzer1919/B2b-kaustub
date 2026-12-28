@@ -108,7 +108,7 @@ export class RfqsService {
         throw invalid('Enter a quantity of 1 or more.');
       const matching = await this.db.query<SupplierRef>(
         `SELECT ${SUPPLIER_REF} FROM suppliers s
-         WHERE s.category = $1 AND $2 = ANY (s.ships_to) ORDER BY length(s.id), s.id`,
+         WHERE s.status = 'approved' AND s.category = $1 AND $2 = ANY (s.ships_to) ORDER BY length(s.id), s.id`,
         [category, destination],
       );
       if (!matching.length) throw invalid(`No supplier ships to ${destination} yet.`);

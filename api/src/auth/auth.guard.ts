@@ -41,7 +41,7 @@ export class AuthGuard implements CanActivate {
       : null;
     // The role is read from the database, so a change takes effect at once.
     const user = id
-      ? await this.db.one<User>(`SELECT ${USER_COLUMNS} FROM users WHERE id = $1`, [id])
+      ? await this.db.one<User>(`SELECT ${USER_COLUMNS} FROM users WHERE id = $1 AND status = 'active'`, [id])
       : undefined;
     if (!user) throw new ApiException(401, 'unauthenticated', 'Sign in to continue.');
     request.user = user;

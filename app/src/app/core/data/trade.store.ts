@@ -12,8 +12,11 @@ import { acceptQuote } from '../api/fn/rfqs/accept-quote';
 import { createRfq } from '../api/fn/rfqs/create-rfq';
 import { listRfqs } from '../api/fn/rfqs/list-rfqs';
 import { sendQuote } from '../api/fn/rfqs/send-quote';
+import { createSupplier } from '../api/fn/suppliers/create-supplier';
+import { getSupplierDetails } from '../api/fn/suppliers/get-supplier-details';
+import { updateSupplier } from '../api/fn/suppliers/update-supplier';
 import { getSupplier } from '../api/fn/suppliers/get-supplier';
-import { listSuppliers } from '../api/fn/suppliers/list-suppliers';
+import { ListSuppliers$Params, listSuppliers } from '../api/fn/suppliers/list-suppliers';
 import { setVerification } from '../api/fn/suppliers/set-verification';
 import {
   Address,
@@ -29,10 +32,14 @@ import {
   Rfq,
   RfqInput,
   Supplier,
+  SupplierInput,
+  SupplierResults,
 } from '../api/models';
 import { StrictHttpResponse } from '../api/strict-http-response';
 
 export type { Address, Conversation, Home, Order, OrderInput, Quote, Rfq, RfqInput, Supplier };
+export type { SupplierInput };
+export type SupplierQuery = ListSuppliers$Params;
 export type OrderAction = OrderActionInput['action'];
 
 /** Home floors, suppliers, quote requests, orders and messages. */
@@ -44,8 +51,20 @@ export class TradeStore {
     return body(getHome(this.http, ''));
   }
 
-  suppliers(): Promise<Supplier[]> {
-    return body(listSuppliers(this.http, ''));
+  suppliers(query: SupplierQuery = {}): Promise<SupplierResults> {
+    return body(listSuppliers(this.http, '', query));
+  }
+
+  addSupplier(input: SupplierInput): Promise<Supplier> {
+    return body(createSupplier(this.http, '', { body: input }));
+  }
+
+  supplierDetails(id: string): Promise<SupplierInput> {
+    return body(getSupplierDetails(this.http, '', { id }));
+  }
+
+  updateSupplier(id: string, input: SupplierInput): Promise<SupplierInput> {
+    return body(updateSupplier(this.http, '', { id, body: input }));
   }
 
   supplier(id: string): Promise<Supplier> {

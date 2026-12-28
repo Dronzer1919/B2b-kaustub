@@ -17,7 +17,8 @@ npm start       # backend on port 4300 and the app on http://localhost:4200
 ```
 
 Demo accounts, password `password123`: `buyer@example.com`, `supplier@example.com` (owns supplier
-`s-1`, Example Electronics Co) and `admin@example.com`. New buyers can register.
+`s-1`, Example Electronics Co), `manufacturer@example.com` (no company yet, for trying the
+registration) and `admin@example.com`. New buyers and manufacturers can register.
 
 The sample data is in `../api/data`. After editing it, delete `../api/.data` and run
 `npm run seed` in `../api`.

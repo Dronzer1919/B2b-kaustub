@@ -13,6 +13,7 @@ import {
 import { AuthGuard, CurrentUser, User } from '../auth/auth.guard.js';
 import { Body } from '../common/input.js';
 import { CatalogService } from './catalog.service.js';
+import { DocumentsController } from './documents.controller.js';
 
 @Controller('api')
 class CatalogController {
@@ -46,8 +47,26 @@ class CatalogController {
   }
 
   @Get('suppliers')
-  suppliers() {
-    return this.catalog.suppliers();
+  suppliers(@Query() query: Record<string, string>) {
+    return this.catalog.suppliers(query);
+  }
+
+  @Post('suppliers')
+  @UseGuards(AuthGuard)
+  createSupplier(@CurrentUser() user: User, @Payload() body: Body) {
+    return this.catalog.createSupplier(user, body);
+  }
+
+  @Get('suppliers/:id/details')
+  @UseGuards(AuthGuard)
+  details(@CurrentUser() user: User, @Param('id') id: string) {
+    return this.catalog.supplierDetails(user, id);
+  }
+
+  @Put('suppliers/:id/details')
+  @UseGuards(AuthGuard)
+  updateSupplier(@CurrentUser() user: User, @Param('id') id: string, @Payload() body: Body) {
+    return this.catalog.updateSupplier(user, id, body);
   }
 
   @Get('suppliers/:id')
@@ -63,5 +82,5 @@ class CatalogController {
   }
 }
 
-@Module({ controllers: [CatalogController], providers: [CatalogService], exports: [CatalogService] })
+@Module({ controllers: [CatalogController, DocumentsController], providers: [CatalogService], exports: [CatalogService] })
 export class CatalogModule {}

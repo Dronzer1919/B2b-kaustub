@@ -57,6 +57,9 @@ import { asAppError } from '../../core/http/app-error';
           <button type="button" class="chip" (click)="demo('supplier')" i18n>
             Fill demo supplier
           </button>
+          <button type="button" class="chip" (click)="demo('manufacturer')" i18n>
+            Fill demo manufacturer
+          </button>
           <button type="button" class="chip" (click)="demo('admin')" i18n>Fill demo admin</button>
         </div>
         <ion-list>
@@ -128,7 +131,7 @@ export class SignInPage {
   protected readonly busy = signal(false);
 
   /** The accounts of the local mock, listed in the README. */
-  protected demo(role: 'buyer' | 'supplier' | 'admin'): void {
+  protected demo(role: 'buyer' | 'supplier' | 'manufacturer' | 'admin'): void {
     this.form.setValue({ email: `${role}@example.com`, password: 'password123' });
   }
 
@@ -147,7 +150,11 @@ export class SignInPage {
       this.form.reset();
       const target = this.returnUrl();
       // Only paths inside the app, never another site.
-      const safe = target?.startsWith('/') && !target.startsWith('//') ? target : '/account';
+      const user = this.session.user();
+      // A manufacturer without a company goes straight to the registration steps.
+      const home =
+        user?.role === 'supplier' && !user.supplierId ? '/manufacturer/register' : '/account';
+      const safe = target?.startsWith('/') && !target.startsWith('//') ? target : home;
       await this.nav.navigateRoot(safe);
     } catch (error) {
       this.failure.set(asAppError(error).message);

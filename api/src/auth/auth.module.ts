@@ -5,8 +5,10 @@ import { ApiException, invalid } from '../common/errors.js';
 import { Body, text } from '../common/input.js';
 import { config } from '../config.js';
 import { Db } from '../db/db.js';
+import { ApplicationsController } from './applications.controller.js';
 import { AuthGuard, USER_COLUMNS, User, publicUser } from './auth.guard.js';
 import { hashPassword, passwordMatches } from './passwords.js';
+import { UsersController } from './users.controller.js';
 
 const limited = { rateLimit: { max: config.authRateLimit, timeWindow: '1 minute' } };
 
@@ -25,13 +27,16 @@ class AuthController {
   @RouteConfig(limited)
   @HttpCode(200)
   async signIn(@Payload() body: Body) {
-    const user = await this.db.one<User & { hash: string }>(
-      `SELECT ${USER_COLUMNS}, password_hash AS hash FROM users WHERE lower(email) = lower($1)`,
+    const user = await this.db.one<User & { hash: string; status: string }>(
+      `SELECT ${USER_COLUMNS}, status, password_hash AS hash FROM users WHERE lower(email) = lower($1)`,
       [text(body, 'email', 200)],
     );
     const password = typeof body?.['password'] === 'string' ? body['password'] : '';
     if (!user || !(await passwordMatches(password, user.hash)))
       throw new ApiException(401, 'bad_credentials', 'Email or password is incorrect.');
+    // Said only after the password matched, so it reveals nothing to a stranger.
+    if (user.status !== 'active')
+      throw new ApiException(403, 'suspended', 'This account is suspended.');
     return this.session(user);
   }
 
@@ -68,7 +73,7 @@ class AuthController {
 @Global()
 @Module({
   imports: [JwtModule.register({ secret: config.jwtSecret, signOptions: { expiresIn: '8h' } })],
-  controllers: [AuthController],
+  controllers: [AuthController, UsersController, ApplicationsController],
   providers: [AuthGuard],
   exports: [AuthGuard, JwtModule],
 })

@@ -1,12 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
-import { IonContent, IonHeader, NavController } from '@ionic/angular';
+import { RouterLink } from '@angular/router';
+import { IonContent, IonHeader, IonRouterLinkWithHref, NavController } from '@ionic/angular';
 import { SessionStore } from '../../core/data/session.store';
 import { asAppError } from '../../core/http/app-error';
 import { SiteHeader } from '../../layout/site-header';
 
 @Component({
   selector: 'app-register',
-  imports: [SiteHeader, IonContent, IonHeader],
+  imports: [RouterLink, SiteHeader, IonContent, IonHeader, IonRouterLinkWithHref],
   styles: `
     form {
       display: grid;
@@ -38,6 +39,7 @@ import { SiteHeader } from '../../layout/site-header';
             <p role="alert">{{ failure() }}</p>
           }
           <button type="submit" class="btn" [disabled]="busy()" i18n>Create account</button>
+          <a routerLink="/manufacturer/register" i18n>Are you a manufacturer? Register here</a>
           <p class="muted" i18n>Demonstration: do not use a real password.</p>
         </form>
       </main>

@@ -1,0 +1,50 @@
+/* The form as a pop-up: header, steps and buttons stay put while the body scrolls. */
+.wz-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  padding: 16px;
+  background: rgb(24 16 60 / 45%);
+}
+.wz-overlay .wz {
+  display: flex;
+  flex-direction: column;
+  width: min(960px, 100%);
+  max-width: none;
+  max-height: 100%;
+  margin: auto;
+}
+.wz > * {
+  flex: none;
+}
+.wz > .wz-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.split {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+@media (min-width: 760px) {
+  .split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}
+.side {
+  background: var(--wz-soft);
+}
+.wide {
+  grid-column: 1 / -1;
+}
+@media (max-width: 600px) {
+  .wz-overlay {
+    padding: 0;
+  }
+  .wz-overlay .wz {
+    height: 100%;
+    border-radius: 0;
+  }
+}

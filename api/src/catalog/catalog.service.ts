@@ -4,6 +4,7 @@ import { Cache } from '../common/cache.js';
 import { forbidden, invalid, notFound } from '../common/errors.js';
 import { Body, number, round, text } from '../common/input.js';
 import { Db } from '../db/db.js';
+import { newSupplierDoc, readSupplier } from './supplier-input.js';
 
 export interface Tier {
   minQty: number;
@@ -174,15 +175,114 @@ export class CatalogService {
     });
   }
 
-  async suppliers() {
-    const rows = await this.db.query(`SELECT ${SUPPLIER} FROM suppliers s ORDER BY length(s.id), s.id`);
-    return rows.map((row) => withoutCategory(row.supplier));
+  async suppliers(query: Record<string, string | undefined>) {
+    const value = (key: string) => (typeof query[key] === 'string' ? query[key]!.trim() : '');
+    const params: unknown[] = [];
+    const where: string[] = [`s.status = 'approved'`];
+    if (value('q')) {
+      params.push(`%${escapeLike(value('q'))}%`);
+      where.push(`concat_ws(' ', s.doc->>'name', s.country,
+        (SELECT string_agg(c, ' ') FROM jsonb_array_elements_text(s.doc->'capabilities') c))
+        ILIKE $${params.length}`);
+    }
+    if (value('verified') === 'true') where.push('s.verified');
+    const filter = `WHERE ${where.join(' AND ')}`;
+    const start = Math.max(0, Math.floor(Number(value('cursor'))) || 0);
+    const limit = Math.min(Math.max(1, Math.floor(Number(value('limit'))) || 20), 200);
+    // Added suppliers carry createdAt and come first; the seeded ones follow in id order.
+    const [count, rows] = await Promise.all([
+      this.db.one<{ total: number }>(`SELECT count(*)::int AS total FROM suppliers s ${filter}`, params),
+      this.db.query(
+        `SELECT ${SUPPLIER} FROM suppliers s ${filter}
+         ORDER BY s.doc->>'createdAt' DESC NULLS LAST, length(s.id), s.id
+         LIMIT ${limit} OFFSET ${start}`,
+        params,
+      ),
+    ]);
+    const total = count!.total;
+    return {
+      items: rows.map((row) => withoutCategory(row.supplier)),
+      nextCursor: start + limit < total ? String(start + limit) : null,
+      total,
+    };
+  }
+
+  async createSupplier(user: User, body: Body) {
+    if (user.role !== 'admin') throw forbidden('Only administrators can add manufacturers.');
+
+    const { input, fields } = readSupplier(body);
+    const { name, category, country, shipsTo } = input;
+    if (
+      !fields['name'] &&
+      (await this.db.one(`SELECT 1 FROM suppliers WHERE lower(doc->>'name') = lower($1)`, [name]))
+    )
+      fields['name'] = 'A manufacturer with this name already exists.';
+    if (Object.keys(fields).length) throw invalid('Check the highlighted fields.', fields);
+
+    const id = await this.db.id('s');
+    const doc = newSupplierDoc(id, input);
+    await this.db.query(
+      `INSERT INTO suppliers (id, category, country, verified, rating, ships_to, doc)
+       VALUES ($1, $2, $3, false, 0, $4, $5)`,
+      [id, category, country, shipsTo, JSON.stringify(doc)],
+    );
+    await this.cache.clear();
+    return this.supplier(id);
   }
 
   async supplier(id: string) {
-    const row = await this.db.one(`SELECT ${SUPPLIER} FROM suppliers s WHERE s.id = $1`, [id]);
+    const row = await this.db.one(`SELECT ${SUPPLIER} FROM suppliers s WHERE s.id = $1 AND s.status = 'approved'`,
+      [id]);
     if (!row) throw notFound('Supplier not found.');
     return withoutCategory(row.supplier);
+  }
+
+  /** What the edit form shows. Pending manufacturers included. */
+  async supplierDetails(user: User, id: string) {
+    if (user.role !== 'admin' && !(user.role === 'supplier' && user.supplierId === id))
+      throw forbidden('You can only edit your own company.');
+    const row = await this.db.one<{ doc: any; category: string }>(
+      'SELECT doc, category FROM suppliers WHERE id = $1',
+      [id],
+    );
+    if (!row) throw notFound('Supplier not found.');
+    const keys = [
+      'name', 'country', 'city', 'about', 'employees', 'shipsTo', 'years', 'factorySize',
+      'capabilities', 'certifications',
+    ];
+    return {
+      ...Object.fromEntries(keys.map((key) => [key, row.doc[key]])),
+      category: row.category,
+    };
+  }
+
+  async updateSupplier(user: User, id: string, body: Body) {
+    const before: any = await this.supplierDetails(user, id);
+    const { input, fields } = readSupplier(body);
+    if (
+      !fields['name'] &&
+      (await this.db.one(
+        `SELECT 1 FROM suppliers WHERE lower(doc->>'name') = lower($1) AND id <> $2`,
+        [input.name, id],
+      ))
+    )
+      fields['name'] = 'A manufacturer with this name already exists.';
+    if (Object.keys(fields).length) throw invalid('Check the highlighted fields.', fields);
+
+    // The badge was given to a name and country, so a manufacturer's own change removes it.
+    const unverify =
+      user.role !== 'admin' && (input.name !== before.name || input.country !== before.country);
+    await this.db.transaction(async (tx) => {
+      await tx.query(
+        `UPDATE suppliers SET category = $2, country = $3, ships_to = $4, doc = doc || $5::jsonb,
+           verified = verified AND NOT $6
+         WHERE id = $1`,
+        [id, input.category, input.country, input.shipsTo, JSON.stringify(input), unverify],
+      );
+      await tx.query('UPDATE users SET company = $2 WHERE supplier_id = $1', [id, input.name]);
+    });
+    await this.cache.clear();
+    return this.supplierDetails(user, id);
   }
 
   async verify(user: User, id: string, body: Body) {
@@ -198,6 +298,9 @@ export class CatalogService {
   async save(user: User, id: string | null, body: Body) {
     if (user.role !== 'supplier' || !user.supplierId)
       throw forbidden('Only supplier accounts can manage products.');
+    const approved = `SELECT 1 FROM suppliers WHERE id = $1 AND status = 'approved'`;
+    if (!(await this.db.one(approved, [user.supplierId])))
+      throw forbidden('Your registration is waiting for approval.');
     const existing = id ? await this.find(id) : undefined;
     if (id && !existing) throw notFound('Product not found.');
     if (existing && existing.ownerId !== user.id)
@@ -261,7 +364,7 @@ export class CatalogService {
   }
 }
 
-/** `category` is internal: the contract's Supplier does not have it. */
-function withoutCategory({ category, ...supplier }: Record<string, unknown>) {
+/** `category` and `createdAt` are internal: the contract's Supplier does not have them. */
+function withoutCategory({ category, createdAt, ...supplier }: Record<string, unknown>) {
   return supplier;
 }

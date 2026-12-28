@@ -7,14 +7,26 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
-import { Supplier } from '../../models/supplier';
+import { SupplierResults } from '../../models/supplier-results';
 
 export interface ListSuppliers$Params {
+
+/**
+ * Matches name
+ */
+  q?: string;
+  verified?: boolean;
+  cursor?: string;
+  limit?: number;
 }
 
-export function listSuppliers(http: HttpClient, rootUrl: string, params?: ListSuppliers$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<Supplier>>> {
+export function listSuppliers(http: HttpClient, rootUrl: string, params?: ListSuppliers$Params, context?: HttpContext): Observable<StrictHttpResponse<SupplierResults>> {
   const rb = new RequestBuilder(rootUrl, listSuppliers.PATH, 'get');
   if (params) {
+    rb.query('q', params.q, {});
+    rb.query('verified', params.verified, {});
+    rb.query('cursor', params.cursor, {});
+    rb.query('limit', params.limit, {});
   }
 
   return http.request(
@@ -22,7 +34,7 @@ export function listSuppliers(http: HttpClient, rootUrl: string, params?: ListSu
   ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return r as StrictHttpResponse<Array<Supplier>>;
+      return r as StrictHttpResponse<SupplierResults>;
     })
   );
 }

@@ -89,10 +89,11 @@ import { StateView } from '../../shared/ui/state-view';
           </section>
           <div class="stats">
             <div class="panel">
-              <strong>★ {{ s.rating }}</strong> <span i18n>{{ s.reviews }} reviews</span>
+              <strong>{{ s.reviews ? '★ ' + s.rating : '—' }}</strong>
+              <span i18n>{{ s.reviews }} reviews</span>
             </div>
             <div class="panel">
-              <strong>{{ s.onTimePercent }}%</strong> <span i18n>On-time delivery</span>
+              <strong>{{ s.onTimePercent ? s.onTimePercent + '%' : '—' }}</strong> <span i18n>On-time delivery</span>
             </div>
             <div class="panel">
               <strong i18n>≤ {{ s.responseHours }} h</strong> <span i18n>Response time</span>

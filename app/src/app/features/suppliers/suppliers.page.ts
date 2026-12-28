@@ -1,8 +1,17 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonContent, IonHeader, IonRouterLinkWithHref, ViewWillEnter } from '@ionic/angular';
-import { Supplier, TradeStore } from '../../core/data/trade.store';
-import { asAppError } from '../../core/http/app-error';
+import {
+  InfiniteScrollCustomEvent,
+  IonContent,
+  IonHeader,
+  IonInfiniteScroll,
+  IonInfiniteScrollContent,
+  IonRouterLinkWithHref,
+  ViewWillEnter,
+} from '@ionic/angular';
+import { SessionStore } from '../../core/data/session.store';
+import { Pager } from '../../core/data/pager';
+import { Supplier, SupplierQuery, TradeStore } from '../../core/data/trade.store';
 import { SiteHeader } from '../../layout/site-header';
 import { photo } from '../../shared/brand';
 import { SiteFooter } from '../../shared/ui/site-footer';
@@ -15,6 +24,8 @@ import { StateView } from '../../shared/ui/state-view';
     StateView,
     IonContent,
     IonHeader,
+    IonInfiniteScroll,
+    IonInfiniteScrollContent,
     IonRouterLinkWithHref,
     SiteHeader,
     SiteFooter,
@@ -70,26 +81,35 @@ import { StateView } from '../../shared/ui/state-view';
             i18n-placeholder
             aria-label="Search suppliers"
             i18n-aria-label
-            (input)="query.set(box.value)"
+            (input)="search(box.value)"
           />
           <button
             type="button"
             class="chip"
             [attr.aria-pressed]="verifiedOnly()"
-            (click)="verifiedOnly.set(!verifiedOnly())"
+            (click)="toggleVerified()"
             i18n
           >
             Verified only
           </button>
+          @if (isAdmin()) {
+            <a class="btn small" routerLink="/console" [queryParams]="{ tab: 'add' }" i18n
+              >Add manufacturer</a
+            >
+          } @else if (!isSignedIn()) {
+            <a class="btn small" routerLink="/manufacturer/register" i18n
+              >Register as a manufacturer</a
+            >
+          }
         </div>
-        @if (failure()) {
-          <app-state-view state="error" [message]="failure()" (retry)="load()" />
-        } @else if (!all()) {
+        @if (list.failure() && !list.items()) {
+          <app-state-view state="error" [message]="list.failure()" (retry)="list.refresh()" />
+        } @else if (!list.items()) {
           <app-state-view state="loading" />
-        } @else if (!shown().length) {
+        } @else if (!list.items()!.length) {
           <app-state-view state="empty" message="No suppliers match." i18n-message />
         } @else {
-          @for (s of shown(); track s.id) {
+          @for (s of list.items(); track s.id) {
             <article class="panel maker ion-margin-top">
               <div>
                 <h2>
@@ -106,12 +126,16 @@ import { StateView } from '../../shared/ui/state-view';
                   <div>
                     <dt i18n>Rating</dt>
                     <dd>
-                      <span class="stars">★ {{ s.rating }}</span> ({{ s.reviews }})
+                      @if (s.reviews) {
+                        <span class="stars">★ {{ s.rating }}</span> ({{ s.reviews }})
+                      } @else {
+                        <span i18n>No reviews yet</span>
+                      }
                     </dd>
                   </div>
                   <div>
                     <dt i18n>On-time delivery</dt>
-                    <dd>{{ s.onTimePercent }}%</dd>
+                    <dd>{{ s.onTimePercent ? s.onTimePercent + '%' : '—' }}</dd>
                   </div>
                   <div>
                     <dt i18n>Response time</dt>
@@ -134,40 +158,71 @@ import { StateView } from '../../shared/ui/state-view';
               <img class="cover" [src]="photo(s.cover)" alt="" loading="lazy" />
             </article>
           }
+          @if (list.failure()) {
+            <p role="alert">
+              {{ list.failure() }}
+              <button type="button" class="btn ghost small" (click)="list.loadMore()" i18n>
+                Retry
+              </button>
+            </p>
+          }
           <p class="muted" i18n>Company figures and ratings shown here are sample data.</p>
         }
+        <ion-infinite-scroll [disabled]="!list.hasMore()" (ionInfinite)="more($event)">
+          <ion-infinite-scroll-content />
+        </ion-infinite-scroll>
       </main>
-      <app-site-footer />
+      <!-- The footer would keep the end of the list out of reach of the infinite scroll. -->
+      @if (!list.hasMore()) {
+        <app-site-footer />
+      }
     </ion-content>
   `,
 })
 export class SuppliersPage implements ViewWillEnter {
+  private readonly session = inject(SessionStore);
+  private timer?: ReturnType<typeof setTimeout>;
+  private query = '';
   private readonly trade = inject(TradeStore);
 
-  protected readonly all = signal<Supplier[] | null>(null);
-  protected readonly failure = signal('');
+  protected readonly list = new Pager<Supplier, Pick<SupplierQuery, 'q' | 'verified'>>(
+    (query) => this.trade.suppliers(query),
+    10,
+  );
   protected readonly photo = photo;
-  protected readonly query = signal('');
   protected readonly verifiedOnly = signal(false);
-  protected readonly shown = computed(() => {
-    const q = this.query().trim().toLowerCase();
-    return (this.all() ?? []).filter(
-      (s) =>
-        (!this.verifiedOnly() || s.verified) &&
-        [s.name, s.country, ...s.capabilities].join(' ').toLowerCase().includes(q),
-    );
-  });
+  protected readonly isSignedIn = computed(() => !!this.session.user());
+  protected readonly isAdmin = computed(() => this.session.user()?.role === 'admin');
 
-  ionViewWillEnter(): void {
-    void this.load();
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
   }
 
-  protected async load(): Promise<void> {
-    this.failure.set('');
-    try {
-      this.all.set(await this.trade.suppliers());
-    } catch (error) {
-      this.failure.set(asAppError(error).message);
-    }
+  ionViewWillEnter(): void {
+    void this.list.refresh();
+  }
+
+  protected search(query: string): void {
+    this.query = query.trim();
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.apply(), 300);
+  }
+
+  protected toggleVerified(): void {
+    this.verifiedOnly.set(!this.verifiedOnly());
+    clearTimeout(this.timer);
+    this.apply();
+  }
+
+  protected async more(event: InfiniteScrollCustomEvent): Promise<void> {
+    await this.list.loadMore();
+    await event.target.complete();
+  }
+
+  private apply(): void {
+    void this.list.setFilters({
+      q: this.query || undefined,
+      verified: this.verifiedOnly() || undefined,
+    });
   }
 }

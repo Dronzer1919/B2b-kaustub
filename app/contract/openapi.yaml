@@ -69,12 +69,59 @@ paths:
       responses:
         '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/Product' } } } }
         '422': { $ref: '#/components/responses/Error' }
+  /api/admin/users:
+    get:
+      tags: [users]
+      operationId: listUsers
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: Matches name, email or company }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 20 } }
+      responses:
+        '200': { description: One page of users, content: { application/json: { schema: { $ref: '#/components/schemas/UserResults' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [users]
+      operationId: createUser
+      security: [{ bearer: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/UserInput' } } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/AdminUser' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+  /api/admin/users/{id}/status:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [users]
+      operationId: setUserStatus
+      security: [{ bearer: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/UserStatusInput' } } } }
+      responses:
+        '200': { description: Updated user, content: { application/json: { schema: { $ref: '#/components/schemas/AdminUser' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
   /api/suppliers:
     get:
       tags: [suppliers]
       operationId: listSuppliers
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: Matches name, country or capability }
+        - { name: verified, in: query, schema: { type: boolean } }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 20 } }
       responses:
-        '200': { description: All suppliers, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Supplier' } } } } }
+        '200': { description: 'One page of suppliers, newest first', content: { application/json: { schema: { $ref: '#/components/schemas/SupplierResults' } } } }
+    post:
+      tags: [suppliers]
+      operationId: createSupplier
+      security: [{ bearer: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/SupplierInput' } } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Supplier' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
   /api/suppliers/{id}:
     parameters:
       - { name: id, in: path, required: true, schema: { type: string } }
@@ -95,6 +142,116 @@ paths:
       responses:
         '200': { description: Updated supplier, content: { application/json: { schema: { $ref: '#/components/schemas/Supplier' } } } }
         '403': { $ref: '#/components/responses/Error' }
+  /api/suppliers/{id}/details:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [suppliers]
+      operationId: getSupplierDetails
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: The editable details, content: { application/json: { schema: { $ref: '#/components/schemas/SupplierInput' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+    put:
+      tags: [suppliers]
+      operationId: updateSupplier
+      security: [{ bearer: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/SupplierInput' } } } }
+      responses:
+        '200': { description: Saved, content: { application/json: { schema: { $ref: '#/components/schemas/SupplierInput' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+  /api/suppliers/{id}/documents:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [documents]
+      operationId: listDocuments
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: 'Documents, newest first', content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/SupplierDocument' } } } } }
+        '403': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [documents]
+      operationId: uploadDocument
+      security: [{ bearer: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/DocumentInput' } } } }
+      responses:
+        '201': { description: Uploaded, content: { application/json: { schema: { $ref: '#/components/schemas/SupplierDocument' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+  /api/suppliers/{id}/documents/{documentId}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+      - { name: documentId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [documents]
+      operationId: getDocument
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: The document with its content, content: { application/json: { schema: { $ref: '#/components/schemas/DocumentContent' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [documents]
+      operationId: deleteDocument
+      security: [{ bearer: [] }]
+      responses:
+        '204': { description: Deleted }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/manufacturers/fee:
+    get:
+      tags: [applications]
+      operationId: getRegistrationFee
+      responses:
+        '200': { description: The one-time registration fee, content: { application/json: { schema: { $ref: '#/components/schemas/RegistrationFee' } } } }
+  /api/manufacturers/applications:
+    post:
+      tags: [applications]
+      operationId: submitApplication
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ApplicationInput' } } } }
+      responses:
+        '201': { description: 'Account created, waiting for approval', content: { application/json: { schema: { $ref: '#/components/schemas/Session' } } } }
+        '422': { $ref: '#/components/responses/Error' }
+  /api/manufacturers/onboarding:
+    post:
+      tags: [applications]
+      operationId: submitOnboarding
+      security: [{ bearer: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/OnboardingInput' } } } }
+      responses:
+        '201': { description: 'Company added to the signed-in account, waiting for approval', content: { application/json: { schema: { $ref: '#/components/schemas/Session' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+  /api/manufacturers/application:
+    get:
+      tags: [applications]
+      operationId: getOwnApplication
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: The signed-in manufacturer's state, content: { application/json: { schema: { $ref: '#/components/schemas/ApplicationState' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/admin/applications:
+    get:
+      tags: [applications]
+      operationId: listApplications
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: 'Pending applications, oldest first', content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Application' } } } } }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/admin/applications/{id}/approve:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [applications]
+      operationId: approveApplication
+      security: [{ bearer: [] }]
+      responses:
+        '204': { description: Verified and listed }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
   /api/rfqs:
     get:
       tags: [rfqs]
@@ -218,6 +375,41 @@ components:
         role: { type: string, enum: [buyer, supplier, admin] }
         company: { type: string }
         supplierId: { type: string }
+    AdminUser:
+      type: object
+      required: [id, name, email, role, company, status, orders, paid]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        email: { type: string }
+        role: { type: string, enum: [buyer, supplier, admin] }
+        company: { type: string }
+        supplierId: { type: string }
+        status: { type: string, enum: [active, suspended] }
+        orders: { type: integer, description: Orders placed by this user }
+        paid: { type: number, description: Value of this user's paid orders in USD }
+    UserResults:
+      type: object
+      required: [items, nextCursor, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AdminUser' } }
+        nextCursor: { type: string, nullable: true }
+        total: { type: integer }
+    UserInput:
+      type: object
+      required: [name, company, email, password, role]
+      properties:
+        name: { type: string, minLength: 2 }
+        company: { type: string, minLength: 2 }
+        email: { type: string }
+        password: { type: string, minLength: 8 }
+        role: { type: string, enum: [buyer, supplier, admin] }
+        supplierId: { type: string, description: Required for a supplier account }
+    UserStatusInput:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [active, suspended] }
     Category:
       type: string
       enum: [electronics, grocery]
@@ -337,6 +529,99 @@ components:
         certifications: { type: array, items: { type: string }, description: Supplier-provided claims }
         shipsTo: { type: array, items: { type: string } }
         productCount: { type: integer }
+    SupplierResults:
+      type: object
+      required: [items, nextCursor, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Supplier' } }
+        nextCursor: { type: string, nullable: true }
+        total: { type: integer }
+    SupplierInput:
+      type: object
+      required: [name, category, country, city, about, capabilities, certifications, shipsTo, years, employees, factorySize]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 80 }
+        category: { $ref: '#/components/schemas/Category' }
+        country: { type: string, minLength: 2, maxLength: 60 }
+        city: { type: string, minLength: 2, maxLength: 60 }
+        about: { type: string, minLength: 1, maxLength: 500 }
+        capabilities: { type: array, items: { type: string } }
+        certifications: { type: array, items: { type: string } }
+        shipsTo: { type: array, items: { type: string }, minItems: 1 }
+        years: { type: integer, minimum: 0, maximum: 200 }
+        employees: { type: string, maxLength: 20 }
+        factorySize: { type: integer, minimum: 0 }
+    SupplierDocument:
+      type: object
+      required: [id, name, size, uploadedAt]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        size: { type: integer, description: Bytes }
+        uploadedAt: { type: string }
+    DocumentContent:
+      type: object
+      required: [name, content]
+      properties:
+        name: { type: string }
+        content: { type: string, description: Data URL }
+    DocumentInput:
+      type: object
+      required: [name, content]
+      properties:
+        name: { type: string, maxLength: 120 }
+        content: { type: string, description: 'PDF, PNG or JPEG data URL, at most 5 MB' }
+    RegistrationFee:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount: { type: number }
+        currency: { type: string }
+    ApplicationInput:
+      type: object
+      required: [contactName, email, password, company, documents, paymentMethod]
+      properties:
+        contactName: { type: string, minLength: 2 }
+        email: { type: string }
+        password: { type: string, minLength: 8 }
+        company: { $ref: '#/components/schemas/SupplierInput' }
+        documents:
+          type: array
+          minItems: 1
+          maxItems: 5
+          description: At most 5 MB together
+          items: { $ref: '#/components/schemas/DocumentInput' }
+        paymentMethod: { type: string, enum: [card, bank, upi] }
+    OnboardingInput:
+      type: object
+      required: [company, documents, paymentMethod]
+      properties:
+        company: { $ref: '#/components/schemas/SupplierInput' }
+        documents:
+          type: array
+          minItems: 1
+          maxItems: 5
+          items: { $ref: '#/components/schemas/DocumentInput' }
+        paymentMethod: { type: string, enum: [card, bank, upi] }
+    ApplicationState:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [pending, approved] }
+    Application:
+      type: object
+      required: [id, name, country, city, contactName, email, fee, currency, method, reference]
+      properties:
+        id: { type: string, description: Supplier id }
+        name: { type: string }
+        country: { type: string }
+        city: { type: string }
+        contactName: { type: string }
+        email: { type: string }
+        fee: { type: number }
+        currency: { type: string }
+        method: { type: string }
+        reference: { type: string }
     VerificationInput:
       type: object
       required: [verified]
@@ -477,7 +762,7 @@ components:
       type: object
       required: [from, text, at]
       properties:
-        from: { type: string, enum: [buyer, supplier] }
+        from: { type: string, enum: [buyer, supplier, admin] }
         text: { type: string }
         at: { type: string }
     Conversation:

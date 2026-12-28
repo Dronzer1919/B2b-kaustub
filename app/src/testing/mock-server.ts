@@ -14,6 +14,7 @@ export function mockServer() {
         authorization: request.headers.get('authorization'),
         body: text ? JSON.parse(text) : null,
       });
+      if (result.status === 204) return new HttpResponse(null, { status: 204 });
       return HttpResponse.json(result.body as JsonBodyType, { status: result.status });
     }),
   );

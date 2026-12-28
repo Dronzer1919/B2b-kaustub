@@ -1,0 +1,43 @@
+:host {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+}
+.more {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wz);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.state {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.8rem;
+}
+.state .ready {
+  color: #16a34a;
+  font-weight: 700;
+}
+.state ion-icon {
+  font-size: 22px;
+}
+.error {
+  color: var(--ion-color-danger);
+  font-size: 0.8rem;
+}

@@ -1,7 +1,9 @@
 import { Page, expect, test } from '@playwright/test';
 
 /** The session lives in sessionStorage, so switching accounts means signing in again. */
-async function signInAs(page: Page, role: 'buyer' | 'supplier' | 'admin', returnUrl: string) {
+async function signInAs(
+  page: Page,
+  role: 'buyer' | 'supplier' | 'manufacturer' | 'admin', returnUrl: string) {
   await page.evaluate(() => sessionStorage.clear());
   await page.goto(`/sign-in?returnUrl=${returnUrl}`);
   const form = page.locator('app-sign-in');
@@ -91,3 +93,180 @@ test('a new buyer registers, chats with a supplier and orders a sample', async (
   await checkout(page);
   await expect(page.locator('app-orders article')).toHaveCount(1);
 });
+
+test('an admin adds a manufacturer, and the scrolled list shows it', async ({ page }, info) => {
+  const name = `Added Maker ${info.project.name}`;
+  await page.goto('/home');
+  await signInAs(page, 'admin', '/console');
+  const console_ = page.locator('app-console');
+  await console_.getByRole('button', { name: 'Add manufacturer' }).click();
+  const form = console_.locator('app-add-supplier-form');
+  await form.getByRole('button', { name: 'Save manufacturer' }).click();
+  await expect(form.getByRole('alert')).toContainText('Check the highlighted fields');
+  await form.getByLabel('Manufacturer name').fill(name);
+  await form.getByLabel('Country').fill('India');
+  await form.getByLabel('City').fill('Pune');
+  await form.getByLabel('Years trading').fill('3');
+  await form.getByLabel('Floor space').fill('900');
+  await form.getByLabel('About').fill('Made in a test.');
+  await form.getByLabel('India', { exact: true }).check();
+  await form.getByRole('button', { name: 'Save manufacturer' }).click();
+  await expect(form).toBeHidden();
+  await expect(console_.locator('tbody tr').first()).toContainText('Added Maker');
+
+  await page.goto('/suppliers');
+  const list = page.locator('app-suppliers');
+  const cards = list.locator('article');
+  await expect(cards).toHaveCount(10);
+  await expect(list.getByRole('link', { name })).toBeVisible();
+  await cards.last().scrollIntoViewIfNeeded();
+  await expect.poll(() => cards.count()).toBeGreaterThan(10);
+});
+
+test('an admin adds a user, suspends them and sees payments', async ({ page }, info) => {
+  const email = `added-${info.project.name}@example.com`;
+  await page.goto('/home');
+  await signInAs(page, 'admin', '/console');
+  const console_ = page.locator('app-console');
+  await console_.getByRole('button', { name: 'Users', exact: true }).click();
+  const users = console_.locator('app-users-tab');
+  await users.getByRole('button', { name: 'Add user' }).click();
+  await users.getByLabel('Name', { exact: true }).fill('Added Person');
+  await users.getByLabel('Company').fill('Acme');
+  await users.getByLabel('Email', { exact: true }).fill(email);
+  await users.getByLabel('Temporary password').fill('password123');
+  await users.getByRole('button', { name: 'Save user' }).click();
+  const row = users.locator('tbody tr', { hasText: email });
+  await expect(row.locator('.pill')).toHaveText('Active');
+  await row.getByRole('button', { name: 'Suspend' }).click();
+  await expect(row.locator('.pill')).toHaveText('Suspended');
+
+  await console_.getByRole('button', { name: 'Payments', exact: true }).click();
+  await expect(console_.locator('app-payments-tab')).toContainText('Payout due');
+});
+
+test('a manufacturer uploads a document and can delete it', async ({ page }, info) => {
+  const name = `licence-${info.project.name}.pdf`;
+  await page.goto('/home');
+  await signInAs(page, 'supplier', '/console');
+  const panel = page.locator('app-console app-documents-panel');
+  await panel.locator('input[type=file]').setInputFiles({
+    name,
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4 test'),
+  });
+  const row = panel.locator('li', { hasText: name });
+  await expect(row).toBeVisible();
+  const download = page.waitForEvent('download');
+  await row.getByRole('button', { name: 'Download' }).click();
+  expect((await download).suggestedFilename()).toBe(name);
+  page.once('dialog', (dialog) => dialog.accept());
+  await row.getByRole('button', { name: 'Delete' }).click();
+  await expect(row).toHaveCount(0);
+});
+
+test('a manufacturer registers in four steps and an admin approves', async ({ page }, info) => {
+  const name = `Stepwise Works ${info.project.name}`;
+  await page.goto('/manufacturer/register');
+  const form = page.locator('app-manufacturer-register');
+  const next = form.getByRole('button', { name: 'Continue' });
+  await form.getByLabel('Your name').fill('Asha');
+  await form.getByLabel('Business email').fill(`${info.project.name}@maker.example.com`);
+  await form.getByLabel('Password').fill('password123');
+  await form.getByLabel('Company name').fill(name);
+  await form.getByLabel('Country').fill('India');
+  await form.getByLabel('City').fill('Pune');
+  await form.getByLabel('Years trading').fill('4');
+  await form.getByLabel('Floor space').fill('700');
+  await form.getByLabel('About your company').fill('Made in a test.');
+  await form.getByLabel('India', { exact: true }).check();
+  await next.click();
+  await expect(form.getByRole('alert')).toContainText('at least one document');
+  await form.locator('input[type=file]').setInputFiles({
+    name: 'licence.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4 test'),
+  });
+  await form.getByLabel('Document name').fill('Business licence');
+  await next.click();
+  await form.getByRole('button', { name: 'Pay (simulated) and continue' }).click();
+  await expect(form.locator('dl')).toContainText('Business licence');
+  await form.getByRole('button', { name: 'Submit registration' }).click();
+  await expect(page.locator('app-console')).toContainText('will review it');
+
+  await signInAs(page, 'admin', '/console');
+  const console_ = page.locator('app-console');
+  const waiting = console_.locator('[data-application]', { hasText: name });
+  await waiting.getByRole('button', { name: 'Verify and onboard' }).click();
+  await expect(waiting).toHaveCount(0);
+  await expect(console_.locator('tbody tr', { hasText: name })).toBeVisible();
+});
+
+// The mock has one demo manufacturer, so only one project can use it.
+test('the demo manufacturer sends their company to the admin', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/home');
+  await signInAs(page, 'manufacturer', '/manufacturer/register');
+  const form = page.locator('app-manufacturer-register');
+  await expect(form.getByLabel('Password')).toHaveCount(0);
+  await form.getByLabel('Company name').fill('Demo Login Works');
+  await form.getByLabel('Country').fill('India');
+  await form.getByLabel('City').fill('Pune');
+  await form.getByLabel('Years trading').fill('2');
+  await form.getByLabel('Floor space').fill('300');
+  await form.getByLabel('About your company').fill('Made in a test.');
+  await form.getByLabel('India', { exact: true }).check();
+  await form.locator('input[type=file]').setInputFiles({
+    name: 'licence.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4 test'),
+  });
+  await form.getByRole('button', { name: 'Continue' }).click();
+  await form.getByRole('button', { name: 'Pay (simulated) and continue' }).click();
+  await form.getByRole('button', { name: 'Submit registration' }).click();
+  await expect(page.locator('app-console')).toContainText('will review it');
+  await expect(page.locator('app-console')).toContainText('My documents');
+});
+
+test('an admin messages a manufacturer, who replies', async ({ page }, info) => {
+  const question = `Please send your licence (${info.project.name})`;
+  await page.goto('/home');
+  await signInAs(page, 'admin', '/console');
+  const row = page.locator('app-console tbody tr', { hasText: 'Example Electronics Co' });
+  await row.getByRole('link', { name: 'Message' }).click();
+  const messages = page.locator('app-messages');
+  await messages.getByLabel('Message').fill(question);
+  await messages.getByRole('button', { name: 'Send' }).click();
+  await expect(messages.locator('.bubble', { hasText: question })).toBeVisible();
+
+  await signInAs(page, 'supplier', '/messages');
+  await messages.getByRole('button', { name: /Platform admin/ }).click();
+  await expect(messages.locator('.bubble', { hasText: question })).toBeVisible();
+  await messages.getByLabel('Message').fill(`Sent from ${info.project.name}`);
+  await messages.getByRole('button', { name: 'Send' }).click();
+  await expect(messages.locator('.bubble.own', { hasText: info.project.name })).toBeVisible();
+});
+
+test('an admin and a manufacturer edit company details', async ({ page }, info) => {
+  const city = `Edited ${info.project.name}`;
+  await page.goto('/home');
+  await signInAs(page, 'admin', '/console');
+  const console_ = page.locator('app-console');
+  const row = console_.locator('tbody tr', { hasText: 'Sample Foods Ltd' });
+  await row.getByRole('button', { name: 'Edit' }).click();
+  const form = console_.locator('app-add-supplier-form');
+  await expect(form.getByLabel('Manufacturer name')).toHaveValue('Sample Foods Ltd');
+  await form.getByLabel('City').fill(city);
+  await form.getByRole('button', { name: 'Save changes' }).click();
+  await expect(form).toBeHidden();
+  await row.getByRole('button', { name: 'Edit' }).click();
+  await expect(form.getByLabel('City')).toHaveValue(city);
+
+  await signInAs(page, 'supplier', '/console');
+  await console_.getByRole('button', { name: 'Edit details' }).click();
+  await expect(form.getByLabel('Manufacturer name')).toHaveValue('Example Electronics Co');
+  await form.getByLabel('City').fill(city);
+  await form.getByRole('button', { name: 'Save changes' }).click();
+  await expect(form).toBeHidden();
+});
+

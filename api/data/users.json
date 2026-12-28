@@ -9,6 +9,14 @@
     "supplierId": "s-1"
   },
   {
+    "id": "u-manufacturer",
+    "name": "Demo Manufacturer",
+    "email": "manufacturer@example.com",
+    "password": "password123",
+    "role": "supplier",
+    "company": "Not registered yet"
+  },
+  {
     "id": "u-buyer",
     "name": "Demo Buyer",
     "email": "buyer@example.com",
