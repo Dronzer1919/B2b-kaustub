@@ -99,6 +99,109 @@
   </div>
 
   <main class="app-wide">
+    <div class="section-head">
+      <h2 i18n>Why source on {{ brand }}</h2>
+    </div>
+    <div class="grid">
+      @for (v of values; track v.title) {
+        <div class="card">
+          <h3>{{ v.title }}</h3>
+          <p class="muted">{{ v.text }}</p>
+        </div>
+      }
+    </div>
+
+    <div class="section-head"><h2 i18n>What you can buy</h2></div>
+    <div class="grid">
+      @for (c of categories; track c.name) {
+        <div class="card">
+          <h3>{{ c.name }}</h3>
+          <div class="row">
+            @for (item of c.items; track item) {
+              <a class="pill" routerLink="/catalog" (click)="browse(item)">{{ item }}</a>
+            }
+          </div>
+        </div>
+      }
+      <div class="card">
+        <h3 i18n>Where we deliver</h3>
+        <div class="row">
+          @for (place of destinations; track place) {
+            <span class="pill">{{ place }}</span>
+          }
+        </div>
+        <p class="muted" i18n>Each product lists the countries its supplier ships to.</p>
+      </div>
+    </div>
+
+    <div class="section-head"><h2 i18n>Two ways to buy</h2></div>
+    <div class="grid">
+      <div class="card">
+        <h3 i18n>Order from the catalogue</h3>
+        <ul>
+          <li i18n>Each product shows its minimum order quantity (MOQ) and lead time.</li>
+          <li i18n>The unit price drops at higher quantity tiers.</li>
+          <li i18n>Order one sample unit before committing to the minimum.</li>
+          <li i18n>A cart with several suppliers becomes one order for each.</li>
+        </ul>
+        <a class="btn small" routerLink="/catalog" (click)="browse(null)" i18n>Browse products</a>
+      </div>
+      <div class="card">
+        <h3 i18n>Request for Quotation</h3>
+        <ul>
+          <li i18n>Ask about one product, or describe what you want to source.</li>
+          <li i18n>An open request reaches the matching suppliers that ship to you.</li>
+          <li i18n>Quotes show price, lead time and terms, and are dated for 14 days.</li>
+          <li i18n>Suppliers never see each other's quotes. Accepting one creates the order.</li>
+        </ul>
+        <a class="btn small" routerLink="/rfq/new" i18n>Post a request</a>
+      </div>
+    </div>
+
+    <div class="section-head"><h2 i18n>Delivery options</h2></div>
+    <div class="card table-scroll">
+      <table class="data">
+        <thead>
+          <tr>
+            <th scope="col" i18n>Method</th>
+            <th scope="col" i18n>Typical time</th>
+            <th scope="col" i18n>Shipping cost per order</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of shipping; track m.name) {
+            <tr>
+              <th scope="row">{{ m.name }}</th>
+              <td>{{ m.time }}</td>
+              <td>{{ m.cost }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-head"><h2 i18n>Payment and protection</h2></div>
+    <div class="card">
+      <ul>
+        <li i18n>Choose bank transfer, card or credit terms at checkout.</li>
+        <li i18n>Payment is held until you confirm that the goods arrived.</li>
+        <li i18n>You can cancel an order before paying for it.</li>
+        <li i18n>Every order has a timeline and, once shipped, a tracking number.</li>
+        <li i18n>After completing an order you can rate and review it.</li>
+      </ul>
+      <p class="muted" i18n>This is a demonstration: payment is simulated and no money moves.</p>
+    </div>
+
+    <div class="section-head"><h2 i18n>Selling as a manufacturer</h2></div>
+    <ol class="grid join">
+      @for (j of joining; track j.title; let i = $index) {
+        <li class="card">
+          <h3>{{ i + 1 }}. {{ j.title }}</h3>
+          <p class="muted">{{ j.text }}</p>
+        </li>
+      }
+    </ol>
+
     <div class="section-head"><h2 i18n>Who it is for</h2></div>
     <div class="grid">
       <div class="card">
@@ -117,6 +220,14 @@
         <a class="btn small" routerLink="/suppliers" i18n>See manufacturers</a>
       </div>
     </div>
+
+    <div class="section-head"><h2 i18n>Common questions</h2></div>
+    @for (f of questions; track f.q) {
+      <details class="card">
+        <summary>{{ f.q }}</summary>
+        <p class="muted">{{ f.a }}</p>
+      </details>
+    }
   </main>
   <app-site-footer />
 </ion-content>

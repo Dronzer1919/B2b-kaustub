@@ -102,6 +102,27 @@ h3 {
   font-size: 1.05rem;
   font-weight: 800;
 }
+main ul {
+  padding-left: 18px;
+  line-height: 1.7;
+}
+.join {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+a.pill {
+  min-height: 32px;
+  color: inherit;
+  text-decoration: none;
+}
+details.card {
+  margin-bottom: var(--app-space-2);
+}
+summary {
+  font-weight: 700;
+  cursor: pointer;
+}
 @media (max-width: 767px) {
   .intro p,
   .hint {

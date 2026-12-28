@@ -24,28 +24,65 @@ const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const ease = (n: number) => clamp(n) * clamp(n) * (3 - 2 * clamp(n));
 const mix = (a: number, b: number, n: number) => a + (b - a) * n;
 
-/* The road from the dock to the buyer, as a finely sampled line. */
-const ROUTE: [number, number][] = [
-  [10, 3.5],
-  ...Array.from({ length: 25 }, (_, i): [number, number] => {
-    const n = i / 24;
-    const at = (a: number, b: number, c: number) =>
-      (1 - n) * (1 - n) * a + 2 * (1 - n) * n * b + n * n * c;
-    return [at(13, 19, 19), at(3.5, 3.5, 9.5)];
-  }),
-  [19, 17],
-];
-const LENGTHS = ROUTE.slice(1).map(([x, z], i) => Math.hypot(x - ROUTE[i]![0], z - ROUTE[i]![1]));
-const TOTAL = LENGTHS.reduce((a, b) => a + b, 0);
+type Point = [number, number];
 
-function along(share: number): { x: number; z: number; yaw: number } {
-  let left = clamp(share) * TOTAL;
+/** A smooth curve through control points (two ends and one or two handles). */
+function curve(...points: Point[]): Point[] {
+  return Array.from({ length: 25 }, (_, i): Point => {
+    let left = points;
+    const n = i / 24;
+    while (left.length > 1)
+      left = left
+        .slice(1)
+        .map(([x, z], k): Point => [mix(left[k]![0], x, n), mix(left[k]![1], z, n)]);
+    return left[0]!;
+  });
+}
+
+/* The truck's three moves, as finely sampled lines. */
+/** Dock to the buyer's shop. */
+const OUT: Point[] = [[10, 3.5], ...curve([13, 3.5], [19, 3.5], [19, 9.5]), [19, 39]];
+/** The U-turn past the shop, then the drive home past the dock entrance. */
+const UTURN: Point[] = [
+  ...curve([19, 39], [19, 45], [23, 46], [23, 42]),
+  ...curve([23, 42], [23, 37], [19, 37], [19, 32]).slice(1),
+];
+const HOME: Point[] = [
+  [19, 32],
+  [19, -3],
+];
+/** Backing from the road into the dock. */
+const BACK_IN: Point[] = curve([19, -3], [19, 3.5], [14, 3.5]).concat([[10, 3.5]]);
+
+interface Pose {
+  x: number;
+  z: number;
+  yaw: number;
+}
+
+/** A place on `line`, with the cab facing the way of travel, or against it in reverse. */
+function along(line: Point[], share: number, reverse = false): Pose {
+  const lengths = line.slice(1).map(([x, z], i) => Math.hypot(x - line[i]![0], z - line[i]![1]));
+  let left = clamp(share) * lengths.reduce((a, b) => a + b, 0);
   let i = 0;
-  while (i < LENGTHS.length - 1 && left > LENGTHS[i]!) left -= LENGTHS[i++]!;
-  const [ax, az] = ROUTE[i]!;
-  const [bx, bz] = ROUTE[i + 1]!;
-  const n = clamp(left / LENGTHS[i]!);
-  return { x: mix(ax, bx, n), z: mix(az, bz, n), yaw: Math.atan2(az - bz, bx - ax) };
+  while (i < lengths.length - 1 && left > lengths[i]!) left -= lengths[i++]!;
+  const [ax, az] = line[i]!;
+  const [bx, bz] = line[i + 1]!;
+  const n = clamp(left / lengths[i]!);
+  const yaw = Math.atan2(az - bz, bx - ax) + (reverse ? Math.PI : 0);
+  return { x: mix(ax, bx, n), z: mix(az, bz, n), yaw };
+}
+
+/** Where the order's truck is. It drives forward everywhere except into the dock. */
+function truckAt(stage: number, progress: number): Pose {
+  if (stage === 0) {
+    return progress < 0.62
+      ? along(HOME, ease(progress / 0.62))
+      : along(BACK_IN, ease((progress - 0.66) / 0.3), true);
+  }
+  if (stage === 3) return along(OUT, ease((progress - 0.08) / 0.88));
+  if (stage === 4) return along(UTURN, ease((progress - 0.76) / 0.24));
+  return along(OUT, 0);
 }
 
 export function stageAt(t: number): { stage: number; progress: number } {
@@ -56,25 +93,19 @@ export function stageAt(t: number): { stage: number; progress: number } {
 /** Where the camera looks and where the label floats for each stage. */
 export function focusAt(t: number): { target: Vec; zoom: number; label: Vec } {
   const { stage, progress } = stageAt(t);
-  const truck = along(truckShare(stage, progress));
+  const truck = truckAt(stage, progress);
   switch (stage) {
     case 0:
-      return { target: [9, 1, 7], zoom: 11, label: [truck.x, 4, truck.z] };
+      return { target: [truck.x - 3, 1, truck.z + 2], zoom: 15, label: [truck.x, 4, truck.z] };
     case 1:
-      return { target: [8, 1, 7], zoom: 8, label: [9, 2.6, 9.5] };
+      return { target: [8, 1, 7], zoom: 12, label: [9, 2.6, 9.5] };
     case 2:
-      return { target: [8.5, 1, 6], zoom: 7.5, label: [9, 4, 5.5] };
+      return { target: [7, 1, 5], zoom: 11.5, label: [9, 4, 5.5] };
     case 3:
-      return { target: [truck.x - 1, 1, truck.z], zoom: 10, label: [truck.x, 4, truck.z] };
+      return { target: [truck.x - 1, 1, truck.z], zoom: 14, label: [truck.x, 4, truck.z] };
     default:
-      return { target: [15, 1, 16], zoom: 8, label: [13, 5.6, 17] };
+      return { target: [15, 1, 38], zoom: 12, label: [13, 5.6, 39] };
   }
-}
-
-function truckShare(stage: number, progress: number): number {
-  if (stage === 0) return 1 - ease(progress / 0.9);
-  if (stage === 3) return ease((progress - 0.08) / 0.88);
-  return stage === 4 ? 1 : 0;
 }
 
 /* ---------- models ---------- */
@@ -233,7 +264,7 @@ function containers(p: Painter): void {
 
 /** The buyer's shop, where the order ends up. */
 function shop(p: Painter): void {
-  const m = frame(IDENTITY, 12, 0, 17);
+  const m = frame(IDENTITY, 12, 0, 39);
   p.box(m, 0, 2, 0, 4.4, 4, 6, WHITE);
   p.box(m, 0, 4.15, 0, 4.7, 0.3, 6.3, ORANGE);
   p.box(m, 2.22, 1.1, -1.6, 0.06, 2.2, 1.4, DARK);
@@ -248,6 +279,8 @@ export function paintGround(p: Painter, ground: Vec, road: Vec): void {
   p.box(w, 19, 0.005, 4, 4.4, 0.01, 180, road);
   p.box(w, 11.5, 0.008, 3.5, 11, 0.01, 3.4, road);
   p.box(w, 4, 0.006, -15, 180, 0.01, 2.8, road);
+  // Turning circle beyond the shop.
+  p.drum(w, 21, 0.007, 41.5, 5.5, 0.01, road);
   for (let z = -86; z < 94; z += 2.6) p.box(w, 19, 0.015, z, 0.16, 0.01, 1.2, TRIM);
   for (const z of [-5.4, -1.85, 1.85, 5.4]) p.box(w, 8.5, 0.018, z, 6, 0.01, 0.12, YELLOW);
 }
@@ -265,7 +298,7 @@ export function paintScene(p: Painter, t: number): void {
   const unloaded = stage === 4 ? Math.min(3, Math.floor(progress * 4)) : 0;
   const cargo =
     stage === 2 ? trip + (q >= 0.55 ? 1 : 0) : stage === 3 ? 3 : stage === 4 ? 3 - unloaded : 0;
-  const truck = along(truckShare(stage, progress));
+  const truck = truckAt(stage, progress);
   hauler(p, frame(IDENTITY, truck.x, 0, truck.z, truck.yaw), cargo);
 
   // Pallets waiting in the staging bay.
@@ -277,7 +310,7 @@ export function paintScene(p: Painter, t: number): void {
   }
   // Delivered pallets outside the shop.
   const delivered = stage === 4 ? unloaded : stage === 0 && progress < 0.7 ? 3 : 0;
-  for (let k = 0; k < delivered; k++) pallet(p, frame(IDENTITY, 15.6, 0, 15 + k * 1.7));
+  for (let k = 0; k < delivered; k++) pallet(p, frame(IDENTITY, 15.6, 0, 37 + k * 1.7));
 
   // The forklift shuttles between the staging bay and the truck's side.
   const x = 7 + trip * 1.8;
@@ -302,7 +335,7 @@ export function paintScene(p: Painter, t: number): void {
   patrol(p, t + 3, [6.3, -6.4], [13, -6.4], 7, true);
   patrol(p, t, [-1, 7.4], [3.5, 11], 5);
   patrol(p, t + 2, [12.2, 6], [6.4, 11.5], 6);
-  patrol(p, t, [15, 13.2], [15, 20], 5);
+  patrol(p, t, [15, 35.2], [15, 42], 5);
 
   // Stored goods around the yard.
   for (const [px, pz] of [
