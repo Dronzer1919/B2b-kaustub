@@ -1,5 +1,5 @@
 // Quote requests, orders and messages: the rules a real backend would own.
-import { imagesFor, round } from './data.mjs';
+import { round } from './data.mjs';
 import { error, ok } from './http.mjs';
 
 const DAY = 86_400_000;
@@ -98,7 +98,7 @@ export function createTrade(db) {
     quantity,
     unit: product.unit,
     unitPrice,
-    image: product.photo ?? imagesFor(product.art)[0],
+    image: product.photo ?? product.art,
     sample: !!sample,
   });
 

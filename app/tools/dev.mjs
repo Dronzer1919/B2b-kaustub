@@ -1,8 +1,9 @@
-// `npm start`: the mock API and the dev server together.
-import { spawn } from 'node:child_process';
+// `npm start`: the backend in ../api and the dev server together.
+import { execSync, spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { connect } from 'node:net';
 
-const run = (...args) => spawn(process.execPath, args, { stdio: 'inherit' });
+const run = (args, cwd) => spawn(process.execPath, args, { cwd, stdio: 'inherit' });
 const listening = (port) =>
   new Promise((done) => {
     const socket = connect(port, 'localhost')
@@ -10,11 +11,19 @@ const listening = (port) =>
       .on('error', () => done(false));
   });
 
-// proxy.conf.json expects the API on 4300. A mock that already runs there is reused.
-const mock = (await listening(4300)) ? null : run('tools/mock/server.mjs', '--demo');
-const app = run('node_modules/@angular/cli/bin/ng.js', 'serve', ...process.argv.slice(2));
+/** proxy.conf.json expects the API on 4300. One that already runs there is reused. */
+function startApi() {
+  if (!existsSync('../api/node_modules'))
+    throw new Error('Run `npm ci` in ../api first, or use `npm run mock` with `npx ng serve`.');
+  // Builds, then fills the database if it is still empty.
+  execSync('npm run seed', { cwd: '../api', stdio: 'inherit' });
+  return run(['dist/main.js'], '../api');
+}
+
+const api = (await listening(4300)) ? null : startApi();
+const app = run(['node_modules/@angular/cli/bin/ng.js', 'serve', ...process.argv.slice(2)]);
 
 app.on('exit', (code) => {
-  mock?.kill();
+  api?.kill();
   process.exit(code ?? 0);
 });

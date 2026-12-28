@@ -1,5 +1,5 @@
 // The one mock of contract/openapi.yaml, used by the local server and by unit tests.
-import { buildProducts, imagesFor, loadData, offerFrom, round, tiersFor } from './data.mjs';
+import { buildProducts, loadData, offerFrom, round, tiersFor } from './data.mjs';
 import { error, ok } from './http.mjs';
 import { createTrade } from './trade.mjs';
 
@@ -124,7 +124,7 @@ export function createMockApi({ demo = false } = {}) {
 
   const detail = (product) => ({
     ...product,
-    images: product.photo ? [product.photo] : product.art ? imagesFor(product.art) : [],
+    images: product.photo ? [product.photo] : product.art ? (db.images[product.art] ?? [product.art]) : [],
     reviewList: [...(db.productReviews[product.id] ?? []), ...db.reviews],
   });
 

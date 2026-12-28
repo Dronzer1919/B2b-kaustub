@@ -1,6 +1,7 @@
 # B2B marketplace app
 
-Ionic 9, Angular 22 and Capacitor 9. Frontend only; the API is mocked from `contract/openapi.yaml`.
+Ionic 9, Angular 22 and Capacitor 9. Frontend only; the backend is in `../api`, and both follow
+`contract/openapi.yaml`. A mock of the same contract serves the tests.
 
 **Status:** the production build currently fails the initial bundle budget.
 See `docs/decisions/0001-bundle-budget.md`.
@@ -11,13 +12,15 @@ Needs Node 24.15 or later.
 
 ```sh
 npm ci
-npm start       # mock API on port 4300 and the app on http://localhost:4200
+npm ci --prefix ../api
+npm start       # backend on port 4300 and the app on http://localhost:4200
 ```
 
 Demo accounts, password `password123`: `buyer@example.com`, `supplier@example.com` (owns supplier
 `s-1`, Example Electronics Co) and `admin@example.com`. New buyers can register.
 
-The mock reads `contract/mock/` at start-up, so restart it after editing the data.
+The sample data is in `../api/data`. After editing it, delete `../api/.data` and run
+`npm run seed` in `../api`.
 
 ## Checks
 
@@ -53,16 +56,15 @@ those suppliers quote and reply automatically.
 ## Layout
 
 - `contract/openapi.yaml`: the API. `npm run api:generate` rebuilds `src/app/core/api`.
-- `contract/mock/*.json`: users, suppliers, products, categories, home page, reviews, shipping and
-  starting trade data.
-- `tools/mock/`: `api.mjs` (routes), `trade.mjs` (quotes, orders, messages), `data.mjs` (catalogue).
+- `../api/data/*.json`: the sample data, used by the backend seed and the test mock.
+- `tools/mock/`: `api.mjs` (routes), `trade.mjs` (quotes, orders, messages), `data.mjs` (loads `../api/data`).
 - `src/app/features/`: one folder per screen area. `src/app/layout/`: header and mobile tabs.
 - `public/img/`: product photos. Sources and licences are in `public/img/credits.html`.
 
 The home page follows the section order common to large B2B marketplaces. The data is original
 sample data: no other marketplace's listings, photos or API responses are copied.
 
-All changes are held in memory by the mock and end when it restarts.
+With the backend, changes are kept in its database. With the mock, they end when it restarts.
 
 ## Not built yet
 
