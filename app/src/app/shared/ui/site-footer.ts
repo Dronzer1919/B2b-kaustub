@@ -63,6 +63,7 @@ import { BRAND } from '../brand';
         </div>
         <div>
           <h2 i18n>Account</h2>
+          <a routerLink="/about" i18n>About us</a>
           <a routerLink="/register" i18n>Create account</a>
           <a routerLink="/sign-in" i18n>Sign in</a>
           <a href="img/credits.html" target="_blank" rel="noopener" i18n>Photo credits</a>

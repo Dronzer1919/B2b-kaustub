@@ -39,6 +39,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/catalog/detail.page').then((m) => m.DetailPage),
   },
   {
+    path: 'about',
+    title: $localize`About us`,
+    loadComponent: () => import('./features/about/about.page').then((m) => m.AboutPage),
+  },
+  {
     path: 'suppliers',
     title: $localize`Manufacturers`,
     loadComponent: () => import('./features/suppliers/suppliers.page').then((m) => m.SuppliersPage),

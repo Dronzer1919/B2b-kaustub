@@ -161,6 +161,7 @@ import { BRAND, DESTINATIONS } from '../shared/brand';
         <a routerLink="/suppliers" i18n>Manufacturers</a>
         <a routerLink="/rfq/new" i18n>Request for Quotation</a>
         <a routerLink="/requests" i18n>My requests</a>
+        <a routerLink="/about" i18n>About us</a>
         @if (session.user()?.role === 'supplier') {
           <a class="end" routerLink="/console" i18n>Seller Central</a>
         } @else if (session.user()?.role === 'admin') {

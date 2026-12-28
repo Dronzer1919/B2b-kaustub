@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 
 const screens = [
   '/home',
+  '/about',
   '/catalog',
   '/catalog/p-1',
   '/suppliers',

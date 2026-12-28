@@ -1,0 +1,122 @@
+<ion-header><app-site-header /></ion-header>
+<ion-content>
+  <section class="tour" aria-label="Warehouse tour" i18n-aria-label>
+    <div class="stage">
+      <canvas
+        #canvas
+        role="img"
+        aria-label="Animated 3D warehouse: a forklift loads a truck, which delivers the order to a shop."
+        i18n-aria-label
+        (pointerdown)="drag($event)"
+        (pointermove)="drag($event)"
+        (pointerup)="drag($event)"
+        (pointercancel)="drag($event)"
+      ></canvas>
+      <p #label class="label" aria-hidden="true" [hidden]="unsupported()">
+        {{ stage() + 1 }}. {{ steps[stage()]!.title }}
+      </p>
+      @if (unsupported()) {
+        <p class="fallback muted" role="status" i18n>
+          This device cannot show the 3D view. The steps are described below.
+        </p>
+      }
+    </div>
+  </section>
+
+  <div class="dock">
+    <div class="intro">
+      <h1 class="page-title" i18n>About {{ brand }}</h1>
+      <p class="muted" i18n>
+        {{ brand }} is a B2B marketplace that connects business buyers with manufacturers and
+        wholesalers. Follow one order, from the first request to the buyer's door.
+      </p>
+    </div>
+    <div class="row controls" [hidden]="unsupported()">
+      <button type="button" class="btn small" (click)="toggle()">
+        @if (playing()) {
+          <span i18n>Pause</span>
+        } @else {
+          <span i18n>Play</span>
+        }
+      </button>
+      <button type="button" class="chip" [attr.aria-pressed]="!follow()" (click)="overview()" i18n>
+        Whole yard
+      </button>
+      <button
+        type="button"
+        class="chip"
+        aria-label="Rotate left"
+        i18n-aria-label
+        (click)="rotate(-0.5)"
+      >
+        ⟲
+      </button>
+      <button
+        type="button"
+        class="chip"
+        aria-label="Rotate right"
+        i18n-aria-label
+        (click)="rotate(0.5)"
+      >
+        ⟳
+      </button>
+      <button
+        type="button"
+        class="chip"
+        aria-label="Zoom in"
+        i18n-aria-label
+        (click)="magnify(0.8)"
+      >
+        +
+      </button>
+      <button
+        type="button"
+        class="chip"
+        aria-label="Zoom out"
+        i18n-aria-label
+        (click)="magnify(1.25)"
+      >
+        −
+      </button>
+      <span class="muted hint" i18n>Drag the picture to turn it.</span>
+    </div>
+
+    <ol class="steps">
+      @for (s of steps; track s.title; let i = $index) {
+        <li>
+          <button
+            type="button"
+            [attr.aria-current]="stage() === i ? 'step' : null"
+            (click)="show(i)"
+          >
+            <span class="number">{{ i + 1 }}</span>
+            <strong>{{ s.title }}</strong>
+          </button>
+        </li>
+      }
+    </ol>
+    <p class="about-step muted">{{ steps[stage()]!.text }}</p>
+  </div>
+
+  <main class="app-wide">
+    <div class="section-head"><h2 i18n>Who it is for</h2></div>
+    <div class="grid">
+      <div class="card">
+        <h3 i18n>Buyers</h3>
+        <p i18n>Compare tiered prices and minimum orders, ask for quotes and track each order.</p>
+        <a class="btn small" routerLink="/catalog" i18n>Browse products</a>
+      </div>
+      <div class="card">
+        <h3 i18n>Manufacturers</h3>
+        <p i18n>List products, answer quote requests, then confirm and ship orders.</p>
+        <a class="btn small" routerLink="/manufacturer/register" i18n>Register as a manufacturer</a>
+      </div>
+      <div class="card">
+        <h3 i18n>Marketplace team</h3>
+        <p i18n>Reviews manufacturer applications and marks suppliers as verified.</p>
+        <a class="btn small" routerLink="/suppliers" i18n>See manufacturers</a>
+      </div>
+    </div>
+  </main>
+  <app-site-footer />
+</ion-content>
