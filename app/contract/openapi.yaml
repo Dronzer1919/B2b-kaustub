@@ -817,4 +817,7 @@ components:
         moq: { type: integer, minimum: 1 }
         unit: { type: string, minLength: 1, maxLength: 20 }
         leadTimeDays: { type: integer, minimum: 0 }
-        photo: { type: string, nullable: true }
+        photo: { type: string, nullable: true, description: Main image data URL }
+        images: { type: array, maxItems: 6, items: { type: string }, description: 'Image data URLs, main one first. Replaces photo when given.' }
+        priceBreaks: { type: array, maxItems: 5, items: { $ref: '#/components/schemas/Tier' }, description: 'Bulk prices above the minimum order. Omit for the default discounts.' }
+        supplierId: { type: string, description: 'Administrators only: the manufacturer the product belongs to' }

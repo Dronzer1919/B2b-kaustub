@@ -125,6 +125,9 @@ CREATE TABLE IF NOT EXISTS supplier_documents (
 );
 CREATE INDEX IF NOT EXISTS supplier_documents_supplier ON supplier_documents (supplier_id);
 
+-- Pictures the supplier uploaded, main one first. `photo` repeats the first.
+ALTER TABLE products ADD COLUMN IF NOT EXISTS images jsonb NOT NULL DEFAULT '[]';
+
 -- Self-registered manufacturers stay 'pending' until an administrator approves them.
 ALTER TABLE suppliers ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'approved'
   CHECK (status IN ('pending', 'approved'));

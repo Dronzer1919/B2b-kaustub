@@ -7,10 +7,11 @@ const MAX_SIDE = 1024;
 export class CameraService {
   private readonly document = inject(DOCUMENT);
 
-  /** Returns a resized image as a data URL, or null if the user picked nothing. */
-  async takePhoto(): Promise<string | null> {
-    const blob = Capacitor.isNativePlatform() ? await this.native() : await this.pickFile();
-    return blob ? this.resize(blob) : null;
+  /** One camera shot on a device, any number of files in a browser. Empty if nothing was picked. */
+  async takePhotos(): Promise<Blob[]> {
+    if (!Capacitor.isNativePlatform()) return this.pickFiles();
+    const photo = await this.native();
+    return photo ? [photo] : [];
   }
 
   private async native(): Promise<Blob | null> {
@@ -19,25 +20,27 @@ export class CameraService {
     return photo.webPath ? (await fetch(photo.webPath)).blob() : null;
   }
 
-  private pickFile(): Promise<Blob | null> {
+  private pickFiles(): Promise<Blob[]> {
     return new Promise((resolve) => {
       const input = this.document.createElement('input');
       input.type = 'file';
       input.accept = 'image/*';
+      input.multiple = true;
       input.hidden = true;
       input.dataset['testid'] = 'photo-input';
-      const done = (file: Blob | null) => {
+      const done = (files: Blob[]) => {
         input.remove();
-        resolve(file);
+        resolve(files);
       };
-      input.addEventListener('change', () => done(input.files?.[0] ?? null));
-      input.addEventListener('cancel', () => done(null));
+      input.addEventListener('change', () => done([...(input.files ?? [])]));
+      input.addEventListener('cancel', () => done([]));
       this.document.body.append(input);
       input.click();
     });
   }
 
-  private async resize(blob: Blob): Promise<string> {
+  /** A smaller copy as a data URL. */
+  async resize(blob: Blob): Promise<string> {
     const image = await createImageBitmap(blob);
     const scale = Math.min(1, MAX_SIDE / Math.max(image.width, image.height));
     const canvas = this.document.createElement('canvas');

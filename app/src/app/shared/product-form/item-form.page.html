@@ -1,0 +1,300 @@
+@if (modal()) {
+  <div class="wz-overlay" role="dialog" aria-modal="true" aria-label="Product form" i18n-aria-label>
+    <ng-container [ngTemplateOutlet]="card" />
+  </div>
+} @else {
+  <ion-header>
+    <ion-toolbar>
+      <ion-buttons slot="start"><ion-back-button defaultHref="/catalog" /></ion-buttons>
+      <ion-title>
+        @if (id()) {
+          <span i18n>Edit product</span>
+        } @else {
+          <span i18n>New product</span>
+        }
+      </ion-title>
+    </ion-toolbar>
+  </ion-header>
+  <ion-content>
+    @if (!session.user()) {
+      <div class="signed-out app-column">
+        <p i18n>Sign in with a supplier account to manage products.</p>
+        <a class="btn" routerLink="/sign-in" [queryParams]="{ returnUrl: '/item/new' }" i18n
+          >Sign in</a
+        >
+      </div>
+    } @else {
+      <div class="page-form">
+        <ng-container [ngTemplateOutlet]="card" />
+      </div>
+    }
+  </ion-content>
+}
+
+<ng-template #card>
+  <form class="wz" [formGroup]="form" (ngSubmit)="step() === 3 ? save() : next()" novalidate>
+    <header class="wz-head">
+      <span class="wz-icon" aria-hidden="true">＋</span>
+      <div>
+        @if (id()) {
+          <h2 i18n>Edit product</h2>
+        } @else {
+          <h2 i18n>Add product</h2>
+        }
+        <p i18n>Step {{ step() }} of 3</p>
+      </div>
+      @if (modal()) {
+        <button
+          type="button"
+          class="wz-close"
+          aria-label="Close"
+          i18n-aria-label
+          (click)="cancelled.emit()"
+        >
+          ✕
+        </button>
+      }
+    </header>
+    <ol class="wz-steps" aria-label="Steps" i18n-aria-label>
+      @for (item of steps; track item.label; let i = $index) {
+        <li [class.done]="step() > i + 1" [attr.aria-current]="step() === i + 1 ? 'step' : null">
+          <span class="wz-dot" aria-hidden="true">{{ i + 1 }}</span>
+          <div>
+            <strong>{{ item.label }}</strong>
+            <small>{{ item.hint }}</small>
+          </div>
+        </li>
+      }
+    </ol>
+
+    <div class="wz-body wz-scroll">
+      <div class="wz-panel" [hidden]="step() !== 1">
+        @if (picksSupplier()) {
+          <label class="field" [class.bad]="errors().supplierId">
+            <span
+              ><ng-container i18n>Manufacturer</ng-container>
+              <span class="req" aria-hidden="true">*</span></span
+            >
+            <select formControlName="supplierId">
+              <option value="" i18n>Choose a manufacturer</option>
+              @for (s of suppliers(); track s.id) {
+                <option [value]="s.id">{{ s.name }}</option>
+              }
+            </select>
+            @if (errors().supplierId) {
+              <span class="error">{{ errors().supplierId }}</span>
+            }
+          </label>
+        }
+        <div class="wz-pair">
+          <label class="field" [class.bad]="errors().name">
+            <span
+              ><ng-container i18n>Product name</ng-container>
+              <span class="req" aria-hidden="true">*</span></span
+            >
+            <input formControlName="name" type="text" />
+            @if (errors().name) {
+              <span class="error">{{ errors().name }}</span>
+            }
+          </label>
+          <label class="field">
+            <span i18n>Category</span>
+            <select formControlName="category">
+              <option value="electronics" i18n>Electronics</option>
+              <option value="grocery" i18n>Grocery</option>
+            </select>
+          </label>
+        </div>
+        <label class="field" [class.bad]="errors().description">
+          <span
+            ><ng-container i18n>Description</ng-container>
+            <span class="req" aria-hidden="true">*</span></span
+          >
+          <textarea formControlName="description" rows="5" maxlength="500"></textarea>
+          @if (errors().description) {
+            <span class="error">{{ errors().description }}</span>
+          }
+        </label>
+      </div>
+
+      <div class="split" [hidden]="step() !== 2">
+        <div class="wz-panel">
+          <div class="wz-pair">
+            <label class="field" [class.bad]="errors().price">
+              <span
+                ><ng-container i18n>Unit price</ng-container>
+                <span class="req" aria-hidden="true">*</span></span
+              >
+              <input formControlName="price" type="number" inputmode="decimal" min="0" step="any" />
+              @if (errors().price) {
+                <span class="error">{{ errors().price }}</span>
+              }
+            </label>
+            <label class="field" [class.bad]="errors().currency">
+              <span
+                ><ng-container i18n>Currency</ng-container>
+                <span class="req" aria-hidden="true">*</span></span
+              >
+              <input formControlName="currency" type="text" maxlength="3" />
+              @if (errors().currency) {
+                <span class="error">{{ errors().currency }}</span>
+              }
+            </label>
+          </div>
+          <div class="wz-pair">
+            <label class="field" [class.bad]="errors().moq">
+              <span
+                ><ng-container i18n>Minimum order quantity</ng-container>
+                <span class="req" aria-hidden="true">*</span></span
+              >
+              <input formControlName="moq" type="number" inputmode="numeric" min="1" />
+              @if (errors().moq) {
+                <span class="error">{{ errors().moq }}</span>
+              }
+            </label>
+            <label class="field" [class.bad]="errors().unit">
+              <span
+                ><ng-container i18n>Unit</ng-container>
+                <span class="req" aria-hidden="true">*</span></span
+              >
+              <input formControlName="unit" type="text" />
+              @if (errors().unit) {
+                <span class="error">{{ errors().unit }}</span>
+              }
+            </label>
+          </div>
+          <label class="field" [class.bad]="errors().leadTimeDays">
+            <span
+              ><ng-container i18n>Lead time (days)</ng-container>
+              <span class="req" aria-hidden="true">*</span></span
+            >
+            <input formControlName="leadTimeDays" type="number" inputmode="numeric" min="0" />
+            @if (errors().leadTimeDays) {
+              <span class="error">{{ errors().leadTimeDays }}</span>
+            }
+          </label>
+        </div>
+        <div class="wz-panel side">
+          <h3 i18n>Bulk prices</h3>
+          <span class="meta" i18n>A lower unit price for larger orders. Optional.</span>
+          @for (row of breaks(); track $index; let i = $index) {
+            <div class="break">
+              <label class="field">
+                <span i18n>From quantity</span>
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  [value]="row.minQty ?? ''"
+                  (input)="editBreak(i, 'minQty', $any($event.target).value)"
+                />
+              </label>
+              <label class="field">
+                <span i18n>Bulk price</span>
+                <input
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  step="any"
+                  [value]="row.unitPrice ?? ''"
+                  (input)="editBreak(i, 'unitPrice', $any($event.target).value)"
+                />
+              </label>
+              <button
+                type="button"
+                class="wz-close"
+                aria-label="Remove bulk price"
+                i18n-aria-label
+                (click)="removeBreak(i)"
+              >
+                ✕
+              </button>
+            </div>
+          }
+          @if (errors().priceBreaks) {
+            <span class="error" role="alert">{{ errors().priceBreaks }}</span>
+          }
+          @if (breaks().length < maxBreaks) {
+            <div class="choices">
+              <button type="button" class="text-btn" (click)="addBreak()" i18n>
+                + Add bulk price
+              </button>
+              @if (!breaks().length) {
+                <button type="button" class="text-btn" (click)="suggestBreaks()" i18n>
+                  Suggest discounts
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="split" [hidden]="step() !== 3">
+        <div class="wz-panel side">
+          <button
+            type="button"
+            class="drop"
+            aria-label="Add photo"
+            i18n-aria-label
+            [class.over]="dragging()"
+            (click)="addPhoto()"
+            (dragover)="$event.preventDefault(); dragging.set(true)"
+            (dragleave)="dragging.set(false)"
+            (drop)="dropped($event)"
+          >
+            <ion-icon name="cloud-upload-outline" />
+            <strong i18n>Drag & drop images here</strong>
+            <span i18n>or <b>browse files</b></span>
+            <small i18n>PNG, JPEG or WebP · up to {{ maxImages }} images</small>
+          </button>
+        </div>
+        <div class="wz-panel">
+          <strong i18n>Images ({{ images().length }})</strong>
+          <div class="gallery">
+            @for (image of images(); track $index; let i = $index) {
+              <figure>
+                <img [src]="image" alt="Product photo {{ i + 1 }}" i18n-alt />
+                <figcaption>
+                  @if (i === 0) {
+                    <strong i18n>Main image</strong>
+                  } @else {
+                    <button type="button" class="text-btn" (click)="makeMain(i)" i18n>
+                      Make main
+                    </button>
+                  }
+                  <button type="button" class="text-btn" (click)="removeImage(i)" i18n>
+                    Remove
+                  </button>
+                </figcaption>
+              </figure>
+            } @empty {
+              <span class="meta" i18n
+                >No images yet. A stock picture is shown until you add one.</span
+              >
+            }
+          </div>
+          @if (errors().images) {
+            <span class="error" role="alert">{{ errors().images }}</span>
+          }
+        </div>
+      </div>
+
+      @if (failure()) {
+        <p role="alert" class="error">{{ failure() }}</p>
+      }
+    </div>
+
+    <footer class="wz-foot">
+      <button type="button" class="wz-btn" [disabled]="step() === 1" (click)="previous()" i18n>
+        Previous
+      </button>
+      <button type="submit" class="wz-btn primary" [disabled]="busy()">
+        @if (step() === 3) {
+          <span i18n>Save</span>
+        } @else {
+          <span i18n>Next</span>
+        }
+      </button>
+    </footer>
+  </form>
+</ng-template>

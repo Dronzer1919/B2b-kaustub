@@ -258,3 +258,26 @@ test('only an administrator adds a manufacturer, and it lists first', async () =
   assert.ok(!next.items.some((s) => first.items.some((f) => f.id === s.id)));
   assert.equal((await call('GET', '/api/suppliers?q=new%20maker')).body.total, 1);
 });
+
+test('an administrator adds a product with bulk prices and several images', async () => {
+  const image = 'data:image/png;base64,iVBORw0KGgo=';
+  const product = {
+    supplierId: 's-1', name: 'Bulk widget', category: 'electronics', description: 'Sold in bulk.',
+    price: 10, currency: 'USD', moq: 50, unit: 'piece', leadTimeDays: 7,
+    photo: image, images: [image, image], priceBreaks: [{ minQty: 250, unitPrice: 9 }],
+  };
+  const post = (body, as = 'admin') => call('POST', '/api/products', { as, body });
+
+  assert.equal((await post(product, 'buyer')).status, 403);
+  const bad = await post({ ...product, supplierId: 'nobody', priceBreaks: [{ minQty: 40, unitPrice: 11 }] });
+  assert.equal(bad.status, 422);
+  assert.deepEqual(Object.keys(bad.body.fields).sort(), ['priceBreaks', 'supplierId']);
+
+  const made = await post(product);
+  assert.equal(made.status, 201);
+  assert.equal(made.body.supplierId, 's-1');
+  assert.equal(made.body.images.length, 2);
+  assert.deepEqual(made.body.tiers, [{ minQty: 50, unitPrice: 10 }, { minQty: 250, unitPrice: 9 }]);
+  const bought = await order([{ productId: made.body.id, quantity: 300 }]);
+  assert.equal(bought.body[0].lines[0].unitPrice, 9);
+});

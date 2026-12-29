@@ -10,7 +10,7 @@ import { AppModule } from './app.module.js';
 import { ErrorFilter } from './common/errors.js';
 import { config } from './config.js';
 
-// The body limit leaves room for a product photo sent as a data URL.
+// The body limit leaves room for product images sent as data URLs.
 const adapter = new FastifyAdapter({ bodyLimit: 8_000_000, trustProxy: config.trustProxy });
 const app = await NestFactory.create<NestFastifyApplication>(AppModule, adapter);
 app.useGlobalFilters(new ErrorFilter());

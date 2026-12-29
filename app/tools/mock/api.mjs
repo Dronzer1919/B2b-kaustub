@@ -412,7 +412,7 @@ export function createMockApi({ demo = false } = {}) {
 
   const detail = (product) => ({
     ...product,
-    images: product.photo ? [product.photo] : product.art ? (db.images[product.art] ?? [product.art]) : [],
+    images: product.images?.length ? product.images : product.photo ? [product.photo] : product.art ? (db.images[product.art] ?? [product.art]) : [],
     reviewList: [...(db.productReviews[product.id] ?? []), ...db.reviews],
   });
 
@@ -441,27 +441,46 @@ export function createMockApi({ demo = false } = {}) {
 
   function saveProduct(user, id, body) {
     if (!user) return error(401, 'unauthenticated', 'Sign in to continue.');
-    if (user.role !== 'supplier')
+    const admin = user.role === 'admin';
+    if (!admin && user.role !== 'supplier')
       return error(403, 'forbidden', 'Only supplier accounts can manage products.');
-    if (!user.supplierId)
+    if (!admin && !user.supplierId)
       return error(403, 'forbidden', 'Register your company first.');
-    if (suppliers.find((s) => s.id === user.supplierId)?.status === 'pending')
+    if (!admin && suppliers.find((s) => s.id === user.supplierId)?.status === 'pending')
       return error(403, 'forbidden', 'Your registration is waiting for approval.');
     const existing = id ? db.catalogue.find((p) => p.id === id) : null;
     if (id && !existing) return error(404, 'not_found', 'Product not found.');
-    if (existing && existing.ownerId !== user.id)
+    if (existing && !admin && existing.supplierId !== user.supplierId)
       return error(403, 'forbidden', 'You can only edit your own products.');
-    const fields = validate({ ...body, id: existing?.id });
-    if (fields) return error(422, 'invalid', 'Check the highlighted fields.', fields);
+    const supplier = suppliers.find(
+      (s) => s.id === (existing?.supplierId ?? (admin ? body?.supplierId : user.supplierId)),
+    );
+    const images = body?.images ?? (body?.photo ? [body.photo] : []);
+    const fields = validate({ ...body, id: existing?.id }) ?? {};
+    if (images.length > 6) fields.images = 'Add at most 6 images.';
+    const breaks = body?.priceBreaks;
+    let last = { minQty: body?.moq, unitPrice: body?.price };
+    for (const next of breaks ?? []) {
+      if (!(Number.isInteger(next.minQty) && next.minQty > last.minQty))
+        fields.priceBreaks ??= 'Each quantity must be higher than the one before it and the MOQ.';
+      else if (!(next.unitPrice >= 0.01 && next.unitPrice < last.unitPrice))
+        fields.priceBreaks ??= 'Each bulk price must be lower than the one before it.';
+      last = next;
+    }
+    if (!existing && (!supplier || supplier.status === 'pending'))
+      fields.supplierId = 'Choose a manufacturer.';
+    if (Object.keys(fields).length)
+      return error(422, 'invalid', 'Check the highlighted fields.', fields);
 
-    const { name, category, description, price, currency, moq, unit, leadTimeDays, photo } = body;
+    const { name, category, description, price, currency, moq, unit, leadTimeDays } = body;
+    const tiers = breaks ? [{ minQty: moq, unitPrice: price }, ...breaks] : tiersFor(price, moq);
     const product = {
       ...(existing ?? {
         unitsSold: 0,
         reviews: 0,
         discountPercent: 0,
         art: 'warehouse',
-        ...offerFrom(suppliers.find((s) => s.id === user.supplierId) ?? suppliers[0]),
+        ...offerFrom(supplier),
       }),
       id: existing?.id ?? `p-${settings.count + ++created}`,
       name: name.trim(),
@@ -472,12 +491,17 @@ export function createMockApi({ demo = false } = {}) {
       moq,
       unit,
       leadTimeDays,
-      photo: photo ?? null,
-      ownerId: user.id,
+      photo: images[0] ?? null,
+      images,
+      ownerId: existing
+        ? existing.ownerId
+        : admin
+          ? (users.find((u) => u.role === 'supplier' && u.supplierId === supplier.id)?.id ?? null)
+          : user.id,
       headline: existing?.name === name.trim() ? existing.headline : undefined,
       samplePrice: round(price * 1.3),
-      tiers: tiersFor(price, moq),
-      minPrice: tiersFor(price, moq).at(-1).unitPrice,
+      tiers,
+      minPrice: tiers.at(-1).unitPrice,
     };
     db.catalogue = existing
       ? db.catalogue.map((p) => (p.id === product.id ? product : p))

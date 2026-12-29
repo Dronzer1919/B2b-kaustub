@@ -1,0 +1,59 @@
+[hidden] {
+  display: none !important;
+}
+.signed-out,
+.page-form {
+  padding: 16px;
+}
+.wz-head ion-icon {
+  font-size: 30px;
+}
+.break {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+}
+.drop {
+  font: inherit;
+  color: inherit;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+figure {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+figure img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+}
+figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+}
+.text-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wz);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}

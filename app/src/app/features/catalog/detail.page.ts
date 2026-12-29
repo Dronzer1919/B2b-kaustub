@@ -62,7 +62,8 @@ export class DetailPage implements ViewWillEnter {
   protected readonly problem = signal('');
   protected readonly mine = computed(() => {
     const user = this.session.user();
-    return !!user && this.product()?.ownerId === user.id;
+    if (user?.role === 'admin') return true;
+    return user?.role === 'supplier' && user.supplierId === this.product()?.supplierId;
   });
   protected readonly unitPrice = computed(() => {
     const product = this.product();

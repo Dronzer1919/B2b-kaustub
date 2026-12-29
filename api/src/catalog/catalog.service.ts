@@ -4,6 +4,7 @@ import { Cache } from '../common/cache.js';
 import { forbidden, invalid, notFound } from '../common/errors.js';
 import { Body, number, round, text } from '../common/input.js';
 import { Db } from '../db/db.js';
+import { readImages, readPriceBreaks } from './product-input.js';
 import { newSupplierDoc, readSupplier } from './supplier-input.js';
 
 export interface Tier {
@@ -44,7 +45,7 @@ const SUMMARY = `p.id, p.name, p.headline, p.category, p.subcategory, p.art, p.u
   p.discount_percent AS "discountPercent", p.sample_price::float8 AS "samplePrice",
   p.supplier_id AS "supplierId", s.doc->>'name' AS "supplierName", s.country AS "supplierCountry",
   s.verified, (s.doc->>'years')::int AS "supplierYears", s.rating, s.ships_to AS "shipsTo"`;
-const DETAIL = `${SUMMARY}, p.tiers, p.attributes, p.description, p.photo, p.owner_id AS "ownerId"`;
+const DETAIL = `${SUMMARY}, p.tiers, p.attributes, p.description, p.photo, p.images, p.owner_id AS "ownerId"`;
 const FROM = 'FROM products p JOIN suppliers s ON s.id = p.supplier_id';
 
 const ORDER: Record<string, string> = {
@@ -134,7 +135,10 @@ export class CatalogService {
     const stored = await this.db.one<{ value: Record<string, string[]> }>(
       `SELECT value FROM settings WHERE key = 'images'`,
     );
-    const images = product.photo
+    const uploaded = product['images'] as string[];
+    const images = uploaded.length
+      ? uploaded
+      : product.photo
       ? [product.photo]
       : product.art
         ? (stored?.value[product.art] ?? [product.art])
@@ -296,15 +300,18 @@ export class CatalogService {
   }
 
   async save(user: User, id: string | null, body: Body) {
-    if (user.role !== 'supplier' || !user.supplierId)
-      throw forbidden('Only supplier accounts can manage products.');
+    const admin = user.role === 'admin';
+    if (!admin && (user.role !== 'supplier' || !user.supplierId))
+      throw forbidden('Only supplier and administrator accounts can manage products.');
     const approved = `SELECT 1 FROM suppliers WHERE id = $1 AND status = 'approved'`;
-    if (!(await this.db.one(approved, [user.supplierId])))
+    if (!admin && !(await this.db.one(approved, [user.supplierId])))
       throw forbidden('Your registration is waiting for approval.');
     const existing = id ? await this.find(id) : undefined;
     if (id && !existing) throw notFound('Product not found.');
-    if (existing && existing.ownerId !== user.id)
+    if (existing && !admin && existing.supplierId !== user.supplierId)
       throw forbidden('You can only edit your own products.');
+    // A product never moves between manufacturers. Only a new one from an administrator picks one.
+    const supplierId = existing?.supplierId ?? (admin ? text(body, 'supplierId', 40) : user.supplierId!);
 
     const fields: Record<string, string> = {};
     const read = (key: string, min: number, max: number) => {
@@ -320,15 +327,19 @@ export class CatalogService {
     const moq = number(body, 'moq');
     const lead = number(body, 'leadTimeDays');
     const currency = text(body, 'currency', 3);
-    const photo = typeof body?.['photo'] === 'string' ? body['photo'] : null;
+    const { images, problem: imageProblem } = readImages(body);
+    const photo = images[0] ?? null;
+    const { breaks, problem: priceProblem } = readPriceBreaks(body, price, moq);
     if (!['electronics', 'grocery'].includes(category)) fields['category'] = 'Choose a category.';
     if (!(price >= 0.01 && price < 1e9)) fields['price'] = 'Price must be at least 0.01.';
     if (!/^[A-Z]{3}$/.test(currency)) fields['currency'] = 'Use a 3-letter code.';
     if (!Number.isInteger(moq) || moq < 1 || moq > 1e6) fields['moq'] = 'MOQ must be 1 or more.';
     if (!Number.isInteger(lead) || lead < 0 || lead > 3650)
       fields['leadTimeDays'] = 'Lead time must be 0 or more.';
-    if (photo && !/^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/.test(photo))
-      fields['photo'] = 'Use a PNG, JPEG or WebP image.';
+    if (imageProblem) fields['images'] = imageProblem;
+    if (priceProblem && !fields['price'] && !fields['moq']) fields['priceBreaks'] = priceProblem;
+    if (!existing && admin && !(await this.db.one(approved, [supplierId])))
+      fields['supplierId'] = 'Choose a manufacturer.';
     if (
       !fields['name'] &&
       (await this.db.one('SELECT 1 FROM products WHERE name = $1 AND id <> $2', [name, id ?? '']))
@@ -338,25 +349,36 @@ export class CatalogService {
 
     const values = [
       name, category, description, price, currency, moq, unit, lead, photo,
-      round(price * 1.3), JSON.stringify(tiersFor(price, moq)),
+      round(price * 1.3),
+      JSON.stringify(breaks ? [{ minQty: moq, unitPrice: price }, ...breaks] : tiersFor(price, moq)),
+      JSON.stringify(images),
     ];
     const productId = id ?? (await this.db.id('p'));
     if (existing) {
       await this.db.query(
         `UPDATE products SET name = $1, category = $2, description = $3, price = $4,
            currency = $5, moq = $6, unit = $7, lead_time_days = $8, photo = $9, sample_price = $10,
-           tiers = $11, headline = CASE WHEN name = $1 THEN headline END
-         WHERE id = $12`,
+           tiers = $11, images = $12, headline = CASE WHEN name = $1 THEN headline END
+         WHERE id = $13`,
         [...values, productId],
       );
     } else {
+      // The manufacturer's account, if it has one, owns what an administrator adds for it.
+      const ownerId = admin
+        ? ((
+            await this.db.one<{ id: string }>(
+              `SELECT id FROM users WHERE supplier_id = $1 AND role = 'supplier' ORDER BY id LIMIT 1`,
+              [supplierId],
+            )
+          )?.id ?? null)
+        : user.id;
       // A negative, falling position lists new products first.
       await this.db.query(
         `INSERT INTO products (name, category, description, price, currency, moq, unit,
-           lead_time_days, photo, sample_price, tiers, id, supplier_id, owner_id, art, position)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, 'warehouse',
+           lead_time_days, photo, sample_price, tiers, images, id, supplier_id, owner_id, art, position)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, 'warehouse',
            -nextval('ids'))`,
-        [...values, productId, user.supplierId, user.id],
+        [...values, productId, supplierId, ownerId],
       );
     }
     await this.cache.clear();

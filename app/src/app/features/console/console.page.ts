@@ -19,6 +19,7 @@ import { asAppError } from '../../core/http/app-error';
 import { SiteHeader } from '../../layout/site-header';
 import { imageFor } from '../../shared/brand';
 import { Notifier } from '../../shared/ui/notifier.service';
+import { ItemFormPage } from '../../shared/product-form/item-form.page';
 import { AddSupplierForm } from './add-supplier.form';
 import { DocumentsPanel } from './documents.panel';
 import { PaymentsTab } from './payments.tab';
@@ -29,6 +30,7 @@ import { UsersTab } from './users.tab';
   selector: 'app-console',
   imports: [
     AddSupplierForm,
+    ItemFormPage,
     DocumentsPanel,
     PaymentsTab,
     UsersTab,
@@ -133,7 +135,9 @@ import { UsersTab } from './users.tab';
             <section class="panel">
               <div class="row spread">
                 <h2 i18n>My products</h2>
-                <a class="btn small" routerLink="/item/new" i18n>Add a product</a>
+                <button type="button" class="btn small" (click)="productForm.set({})" i18n>
+                  Add a product
+                </button>
               </div>
               <div class="table-scroll">
                 <table class="data">
@@ -156,7 +160,16 @@ import { UsersTab } from './users.tab';
                         </td>
                         <td>{{ p.price | currency: p.currency }}</td>
                         <td>{{ p.moq }}</td>
-                        <td><a [routerLink]="['/item', p.id, 'edit']" i18n>Edit</a></td>
+                        <td>
+                          <button
+                            type="button"
+                            class="btn ghost small"
+                            (click)="productForm.set({ id: p.id })"
+                            i18n
+                          >
+                            Edit
+                          </button>
+                        </td>
                       </tr>
                     }
                   </tbody>
@@ -175,6 +188,9 @@ import { UsersTab } from './users.tab';
                   {{ t.label }}
                 </button>
               }
+              <button type="button" class="chip" (click)="productForm.set({})" i18n>
+                Add product
+              </button>
             </div>
             @switch (current()) {
               @case ('users') {
@@ -253,6 +269,14 @@ import { UsersTab } from './users.tab';
                               >
                                 Edit
                               </button>
+                              <button
+                                type="button"
+                                class="btn ghost small"
+                                (click)="productForm.set({ supplierId: s.id })"
+                                i18n
+                              >
+                                Add product
+                              </button>
                               <a
                                 class="btn ghost small"
                                 routerLink="/messages"
@@ -307,6 +331,15 @@ import { UsersTab } from './users.tab';
     @if (role() === 'admin' && current() === 'add') {
       <app-add-supplier-form (saved)="added($event)" (cancelled)="current.set('manufacturers')" />
     }
+    @if (productForm(); as target) {
+      <app-item-form
+        [modal]="true"
+        [id]="target.id"
+        [forSupplier]="target.supplierId"
+        (saved)="productSaved()"
+        (cancelled)="productForm.set(null)"
+      />
+    }
     @if (editingId(); as id) {
       <app-add-supplier-form
         [supplierId]="id"
@@ -341,6 +374,8 @@ export class ConsolePage implements ViewWillEnter {
   protected readonly list = new Pager<Supplier>((query) => this.trade.suppliers(query), 20);
   protected readonly documentsFor = signal<string | null>(null);
   protected readonly editingId = signal<string | null>(null);
+  /** Open while a product is added (no id) or edited. */
+  protected readonly productForm = signal<{ id?: string; supplierId?: string } | null>(null);
   protected readonly tabs = [
     { id: 'manufacturers', label: $localize`Manufacturers` },
     { id: 'add', label: $localize`Add manufacturer` },
@@ -379,8 +414,24 @@ export class ConsolePage implements ViewWillEnter {
         await this.list.refresh();
       } else if (user.supplierId) {
         this.waiting.set((await this.applications.own()).status === 'pending');
-        this.products.set((await this.trade.offers(user.supplierId, 30)).items);
+        await this.loadProducts(user.supplierId);
       }
+    } catch (error) {
+      await this.notifier.show(asAppError(error).message);
+    }
+  }
+
+  private async loadProducts(supplierId: string): Promise<void> {
+    this.products.set((await this.trade.offers(supplierId, 30)).items);
+  }
+
+  protected async productSaved(): Promise<void> {
+    this.productForm.set(null);
+    const user = this.session.user();
+    try {
+      // The manufacturer list shows product counts.
+      if (user?.role === 'admin') await this.list.refresh();
+      else if (user?.supplierId) await this.loadProducts(user.supplierId);
     } catch (error) {
       await this.notifier.show(asAppError(error).message);
     }
